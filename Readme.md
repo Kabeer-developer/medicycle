@@ -39,6 +39,26 @@ The main objective is to create a centralized platform that connects medicine do
 - Test every module before proceeding.
 - Add new technologies only when genuinely required.
 
+### Local Development Setup
+
+The project is split into `client` (React + Vite) and `server` (Express + MongoDB).
+The Vite development server proxies `/api` requests to the backend on port `5000`.
+
+1. Install dependencies from `client` and `server` with `npm install`.
+2. In `server`, copy `example.env` to `.env` and set `MONGODB_URI` and a private
+   `JWT_SECRET`. The server loads this file from its own directory. Keep `.env`
+   local; never commit credentials.
+3. Start the API with `npm run dev` from `server`.
+4. Start the frontend with `npm run dev` from `client`.
+5. Open the Vite URL shown in the terminal (normally `http://localhost:5173`).
+6. Check `http://localhost:5000/api/health` for API status and
+   `http://localhost:5000/api/health/ready` for API and database readiness.
+
+The health endpoint remains available if MongoDB is disconnected; readiness
+returns HTTP 503 until MongoDB connects. The client also reports API and
+database connectivity in its setup screen. `server/env.txt` is a local reference,
+not a dotenv file; use `server/example.env` as the safe configuration template.
+
 ---
 
 ## 3. Project Goals

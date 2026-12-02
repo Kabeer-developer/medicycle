@@ -1,0 +1,287 @@
+.medicines-main {
+  flex: 1;
+  margin-left: 250px;
+  padding: 30px;
+  overflow-y: auto;
+  background: #f5f7fa;
+  min-height: 100vh;
+}
+
+.medicines-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
+}
+
+.medicines-header h1 {
+  font-size: 32px;
+  font-weight: 700;
+  color: #1a1a1a;
+  margin: 0;
+}
+
+.btn-add-medicine {
+  background: #4CAF50;
+  color: white;
+  padding: 12px 20px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: 600;
+  transition: all 0.3s;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-add-medicine:hover {
+  background: #45a049;
+  box-shadow: 0 4px 12px rgba(76, 175, 80, 0.3);
+}
+
+.medicines-filters {
+  display: flex;
+  gap: 15px;
+  margin-bottom: 25px;
+}
+
+.filter-input,
+.filter-select {
+  padding: 10px 15px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  font-size: 14px;
+  background: white;
+  transition: all 0.3s;
+}
+
+.filter-input {
+  flex: 1;
+  max-width: 300px;
+}
+
+.filter-input:focus,
+.filter-select:focus {
+  outline: none;
+  border-color: #4CAF50;
+  box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.1);
+}
+
+.medicines-table {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+}
+
+.medicines-table table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.medicines-table th {
+  background: #f9f9f9;
+  padding: 15px;
+  text-align: left;
+  font-weight: 600;
+  font-size: 12px;
+  text-transform: uppercase;
+  color: #999;
+  letter-spacing: 0.5px;
+  border-bottom: 2px solid #eee;
+}
+
+.medicines-table td {
+  padding: 15px;
+  border-bottom: 1px solid #eee;
+  font-size: 14px;
+  color: #666;
+}
+
+.medicine-link {
+  color: #2196F3;
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 0.2s;
+}
+
+.medicine-link:hover {
+  color: #0b7dda;
+  text-decoration: underline;
+}
+
+.medicines-table tbody tr:hover {
+  background: #f9f9f9;
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.status-badge.available {
+  background: #c8e6c9;
+  color: #2e7d32;
+}
+
+.status-badge.expiring {
+  background: #ffe0b2;
+  color: #e65100;
+}
+
+.status-badge.expired {
+  background: #ffcdd2;
+  color: #c62828;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+}
+
+.btn-small {
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  transition: all 0.3s;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+}
+
+.btn-small.edit {
+  background: #2196F3;
+  color: white;
+}
+
+.btn-small.edit:hover {
+  background: #0b7dda;
+}
+
+.btn-small.delete {
+  background: #f44336;
+  color: white;
+}
+
+.btn-small.delete:hover {
+  background: #da190b;
+}
+
+.empty-state {
+  background: white;
+  border-radius: 12px;
+  padding: 60px 30px;
+  text-align: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.empty-icon {
+  font-size: 60px;
+  margin-bottom: 20px;
+}
+
+.empty-state h3 {
+  font-size: 20px;
+  color: #1a1a1a;
+  margin: 0 0 10px 0;
+  font-weight: 600;
+}
+
+.empty-state p {
+  color: #999;
+  font-size: 14px;
+  margin: 0 0 25px 0;
+}
+
+.loading,
+.error {
+  background: white;
+  padding: 30px;
+  border-radius: 12px;
+  text-align: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.error {
+  background: #ffebee;
+  color: #c62828;
+  border-left: 4px solid #c62828;
+}
+
+@media (max-width: 1024px) {
+  .medicines-main {
+    margin-left: 70px;
+    padding: 20px;
+  }
+
+  .medicines-filters {
+    flex-wrap: wrap;
+  }
+
+  .filter-input {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 768px) {
+  .medicines-main {
+    padding: 15px;
+  }
+
+  .medicines-header {
+    flex-direction: column;
+    gap: 15px;
+    align-items: flex-start;
+  }
+
+  .medicines-header h1 {
+    font-size: 24px;
+  }
+
+  .medicines-table {
+    overflow-x: auto;
+  }
+
+  .medicines-table table {
+    min-width: 500px;
+  }
+
+  .btn-add-medicine {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .medicines-main {
+    margin-left: 60px;
+    padding: 12px;
+  }
+
+  .medicines-header h1 {
+    font-size: 20px;
+  }
+
+  .medicines-table th,
+  .medicines-table td {
+    padding: 10px;
+    font-size: 12px;
+  }
+
+  .medicines-filters {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .filter-input,
+  .filter-select {
+    width: 100%;
+  }
+}
