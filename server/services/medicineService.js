@@ -1,33 +1,38 @@
 const Medicine = require('../models/Medicine')
+const ExpiryReminder = require('../models/ExpiryReminder')
+const { expiryRanges, getExpiryInfo } = require('../utils/expiry')
+const { evaluateSafety } = require('../utils/safety')
+const recallRegistry = require('./recallRegistry')
 
-const DAYS_UNTIL_EXPIRY = 30
+const editableFields = [
+  'name', 'genericName', 'strength', 'form', 'manufacturer', 'batchNumber',
+  'quantity', 'expiryDate', 'packagingCondition', 'imageUrl',
+  'availableForDonation', 'notes',
+]
+
+function medicineFields(data) {
+  return Object.fromEntries(editableFields
+    .filter((field) => Object.hasOwn(data, field))
+    .map((field) => [field, data[field]]))
+}
 
 async function addMedicine(userId, medicineData) {
-  const expiryDate = new Date(medicineData.expiryDate)
-  const today = new Date()
-  const daysUntilExpiry = Math.ceil((expiryDate - today) / (1000 * 60 * 60 * 24))
-
-  let status = 'Available'
-  if (daysUntilExpiry <= 0) {
-    status = 'Expired'
-  } else if (daysUntilExpiry <= DAYS_UNTIL_EXPIRY) {
-    status = 'Expiring'
-  }
-
   const medicine = new Medicine({
+    ...medicineFields(medicineData),
     userId,
-    ...medicineData,
-    status,
   })
 
-  return await medicine.save()
+  await medicine.save()
+  return recallRegistry.attachRecallRegistry(medicine)
 }
 
 async function getMedicines(userId, filters = {}) {
   const query = { userId }
 
   if (filters.status) {
-    query.status = filters.status
+    const range = expiryRanges()[filters.status]
+    if (!range) throw new Error('Invalid medicine status')
+    query.expiryDate = range
   }
 
   if (filters.search) {
@@ -37,58 +42,68 @@ async function getMedicines(userId, filters = {}) {
     ]
   }
 
-  if (filters.sortBy === 'expiry') {
-    return await Medicine.find(query).sort({ expiryDate: 1 })
+  if (filters.sortBy === 'expiry' || filters.sortBy === 'expiry-desc') {
+    const medicines = await Medicine.find(query).sort({
+      expiryDate: filters.sortBy === 'expiry' ? 1 : -1,
+      name: 1,
+    })
+    return recallRegistry.attachRecallRegistry(medicines)
   }
 
-  return await Medicine.find(query).sort({ createdAt: -1 })
+  const medicines = await Medicine.find(query).sort({ createdAt: -1 })
+  return recallRegistry.attachRecallRegistry(medicines)
 }
 
 async function getMedicineById(medicineId, userId) {
   const medicine = await Medicine.findOne({ _id: medicineId, userId })
   if (!medicine) {
-    throw new Error('Medicine not found')
+    const error = new Error('Medicine not found')
+    error.status = 404
+    throw error
   }
-  return medicine
+  return recallRegistry.attachRecallRegistry(medicine)
 }
 
 async function updateMedicine(medicineId, userId, updateData) {
   const medicine = await getMedicineById(medicineId, userId)
 
-  if (updateData.expiryDate) {
-    updateData.expiryDate = new Date(updateData.expiryDate)
-    const today = new Date()
-    const daysUntilExpiry = Math.ceil(
-      (updateData.expiryDate - today) / (1000 * 60 * 60 * 24)
-    )
-
-    if (daysUntilExpiry <= 0) {
-      updateData.status = 'Expired'
-    } else if (daysUntilExpiry <= DAYS_UNTIL_EXPIRY) {
-      updateData.status = 'Expiring'
-    } else {
-      updateData.status = 'Available'
-    }
-  }
-
-  Object.assign(medicine, updateData)
-  return await medicine.save()
+  Object.assign(medicine, medicineFields(updateData))
+  await medicine.save()
+  return recallRegistry.attachRecallRegistry(medicine)
 }
 
 async function deleteMedicine(medicineId, userId) {
   const medicine = await getMedicineById(medicineId, userId)
-  return await Medicine.deleteOne({ _id: medicineId })
+  const result = await Medicine.deleteOne({
+    _id: medicine._id, userId,
+    donationListings: { $not: { $elemMatch: { status: 'Active' } } },
+    'donationListings.reservations': { $not: { $elemMatch: { status: 'Active' } } },
+  })
+  if (!result.deletedCount) {
+    const error = new Error('Cancel the active donation listing or release reservations before deleting this medicine.')
+    error.status = 409
+    throw error
+  }
+  await ExpiryReminder.deleteMany({ medicineId: medicine._id, userId })
+  return result
 }
 
 async function getMedicineStatistics(userId) {
   const medicines = await Medicine.find({ userId })
+  const recalls = await recallRegistry.loadRecallRegistry()
+  const now = new Date()
+  const current = medicines.map((medicine) => ({
+    medicine, status: getExpiryInfo(medicine, now).status,
+  }))
 
   const stats = {
     total: medicines.length,
-    available: medicines.filter((m) => m.status === 'Available').length,
-    expiring: medicines.filter((m) => m.status === 'Expiring').length,
-    expired: medicines.filter((m) => m.status === 'Expired').length,
-    availableForDonation: medicines.filter((m) => m.availableForDonation).length,
+    available: current.filter((m) => m.status === 'Available').length,
+    expiring: current.filter((m) => m.status === 'Expiring').length,
+    expired: current.filter((m) => m.status === 'Expired').length,
+    availableForDonation: current.filter(({ medicine }) =>
+      evaluateSafety(medicine, { now, recalls }).eligible
+    ).length,
   }
 
   return stats
@@ -108,7 +123,8 @@ async function updateMedicineQuantity(medicineId, userId, quantity) {
 
   const medicine = await getMedicineById(medicineId, userId)
   medicine.quantity = quantity
-  return await medicine.save()
+  await medicine.save()
+  return recallRegistry.attachRecallRegistry(medicine)
 }
 
 module.exports = {

@@ -1,0 +1,41 @@
+.insights-page .medicines-header { gap: 20px; }
+.insights-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.insights-actions button { border: 0; cursor: pointer; }
+.insights-actions button:disabled { opacity: 0.6; cursor: not-allowed; }
+.insights-privacy, .insights-note { color: #526174; line-height: 1.7; }
+.insights-source {
+  margin: 24px 0;
+  padding: 20px;
+  border: 1px solid #bfdbfe;
+  border-left: 4px solid #2563eb;
+  border-radius: 8px;
+  background: #eff6ff;
+  color: #1e3a8a;
+}
+.insights-fallback { background: #fffbeb; border-color: #fbbf24; color: #854d0e; }
+.insights-source p { margin: 10px 0; }
+.insights-overview { font-size: 18px; font-weight: 600; line-height: 1.6; }
+.insights-list { display: grid; gap: 20px; }
+.insight-card {
+  background: white;
+  border: 1px solid #dce3eb;
+  border-left: 5px solid #64748b;
+  border-radius: 10px;
+  padding: 24px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.insight-card-heading { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.insight-card h3 { margin: 0; }
+.insight-card h4 { margin-bottom: 8px; }
+.insight-card a:not(.btn-small) { color: #1d4ed8; }
+.insight-priority { font-weight: 700; text-transform: capitalize; }
+.priority-critical { border-left-color: #b91c1c; }
+.priority-high { border-left-color: #c2410c; }
+.priority-medium { border-left-color: #a16207; }
+.insights-page .error { margin: 16px 0; }
+
+@media (max-width: 600px) {
+  .insight-card { padding: 16px; }
+  .insight-card-heading { flex-direction: column; align-items: flex-start; }
+}

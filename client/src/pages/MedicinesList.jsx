@@ -7,16 +7,18 @@ export function MedicinesList() {
   const [medicines, setMedicines] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
-  const [filters, setFilters] = useState({ status: '', search: '' })
+  const [filters, setFilters] = useState({ status: '', search: '', sortBy: '' })
 
   const loadMedicines = useCallback(async () => {
     try {
       setLoading(true)
+      setError('')
       const token = localStorage.getItem('accessToken')
       const params = new URLSearchParams()
 
       if (filters.status) params.append('status', filters.status)
       if (filters.search) params.append('search', filters.search)
+      if (filters.sortBy) params.append('sortBy', filters.sortBy)
 
       const res = await fetch(`/api/medicines?${params}`, {
         headers: { Authorization: `Bearer ${token}` },
@@ -103,6 +105,12 @@ export function MedicinesList() {
             <option value="Available">Available</option>
             <option value="Expiring">Expiring Soon</option>
             <option value="Expired">Expired</option>
+          </select>
+          <select aria-label="Sort medicines" className="filter-select" value={filters.sortBy}
+            onChange={(event) => setFilters({ ...filters, sortBy: event.target.value })}>
+            <option value="">Newest added</option>
+            <option value="expiry">Earliest expiry</option>
+            <option value="expiry-desc">Latest expiry</option>
           </select>
         </div>
 

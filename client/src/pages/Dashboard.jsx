@@ -1,12 +1,15 @@
 import { useEffect, useState } from 'react'
 import { useAuth } from '../contexts/AuthContext'
 import { Sidebar } from '../components/Sidebar'
+import { Link } from 'react-router-dom'
+import { authenticatedRequest } from '../api'
 import '../styles/Dashboard.css'
 
 export function Dashboard() {
   const { user } = useAuth()
   const [stats, setStats] = useState(null)
   const [activities, setActivities] = useState([])
+  const [expiry, setExpiry] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
@@ -14,26 +17,15 @@ export function Dashboard() {
     async function loadDashboardData() {
       try {
         setLoading(true)
-        const token = localStorage.getItem('accessToken')
-
-        const [statsRes, activitiesRes] = await Promise.all([
-          fetch('/api/medicines/stats', {
-            headers: { Authorization: `Bearer ${token}` },
-          }),
-          fetch('/api/medicines/activities', {
-            headers: { Authorization: `Bearer ${token}` },
-          }),
+        const [statsData, activitiesData, expiryData] = await Promise.all([
+          authenticatedRequest('/medicines/stats'),
+          authenticatedRequest('/medicines/activities'),
+          authenticatedRequest('/expiry'),
         ])
 
-        if (statsRes.ok) {
-          const statsData = await statsRes.json()
-          setStats(statsData)
-        }
-
-        if (activitiesRes.ok) {
-          const activitiesData = await activitiesRes.json()
-          setActivities(activitiesData)
-        }
+        setStats(statsData)
+        setActivities(activitiesData)
+        setExpiry(expiryData)
       } catch (err) {
         setError(err.message)
       } finally {
@@ -104,6 +96,14 @@ export function Dashboard() {
               </div>
             </div>
 
+            <section className="content-section">
+              <h2>Expiry Alerts</h2>
+              <p>{expiry?.reminders.filter((reminder) => !reminder.readAt).length || 0} unread reminders.
+                {' '}{expiry?.summary.within7Days || 0} medicine(s) expire within 7 days.
+                {' '}{expiry?.summary.expired || 0} expired medicine(s) must not be used or donated.</p>
+              <Link to="/expiry" className="action-button secondary">Review expiry dates and reminders</Link>
+            </section>
+
             <div className="dashboard-content">
               <div className="content-section">
                 <h2>Recent Activities</h2>
@@ -142,6 +142,15 @@ export function Dashboard() {
                 <a href="/medicines" className="action-button secondary">
                   <span>📋</span> View Inventory
                 </a>
+                <a href="/expiry" className="action-button secondary">
+                  Review Expiry &amp; Reminders
+                </a>
+                <Link to="/insights" className="action-button secondary">
+                  AI Inventory Insights
+                </Link>
+                <Link to="/donations" className="action-button secondary">
+                  Donation Marketplace
+                </Link>
               </div>
             </div>
           </>

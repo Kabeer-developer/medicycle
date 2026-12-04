@@ -15,6 +15,10 @@ const router = express.Router()
 
 // All medicine routes require authentication
 router.use(authMiddleware)
+router.use((req, res, next) => {
+  res.set('Cache-Control', 'no-store')
+  next()
+})
 
 // Get dashboard statistics
 router.get('/stats', async (req, res) => {
@@ -44,6 +48,9 @@ router.get('/', async (req, res) => {
       search: req.query.search,
       sortBy: req.query.sortBy,
     }
+    if (filters.status && !['Available', 'Expiring', 'Expired'].includes(filters.status)) {
+      return res.status(400).json({ error: 'Invalid medicine status' })
+    }
 
     const medicines = await getMedicines(req.userId, filters)
     res.json(medicines)
@@ -58,7 +65,7 @@ router.get('/:id', async (req, res) => {
     const medicine = await getMedicineById(req.params.id, req.userId)
     res.json(medicine)
   } catch (error) {
-    res.status(404).json({ error: error.message })
+    res.status(error.status || (error.name === 'CastError' ? 400 : 500)).json({ error: error.message })
   }
 })
 

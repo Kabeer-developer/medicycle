@@ -1,7 +1,10 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import { Sidebar } from '../components/Sidebar'
+import { SafetyAssessment } from '../components/SafetyAssessment'
+import { authenticatedRequest } from '../api'
 import '../styles/MedicineDetail.css'
+import '../styles/DonationMarketplace.css'
 
 export function MedicineDetail() {
   const { id } = useParams()
@@ -13,18 +16,9 @@ export function MedicineDetail() {
   const loadMedicine = useCallback(async () => {
     try {
       setLoading(true)
-      const token = localStorage.getItem('accessToken')
-      const res = await fetch(`/api/medicines/${id}`, {
-        headers: { Authorization: `Bearer ${token}` },
-      })
-
-      if (res.ok) {
-        const data = await res.json()
-        setMedicine(data)
-        setError('')
-      } else {
-        setError('Medicine not found')
-      }
+      const data = await authenticatedRequest(`/medicines/${id}`)
+      setMedicine(data)
+      setError('')
     } catch (err) {
       setError(err.message)
     } finally {
@@ -83,14 +77,6 @@ export function MedicineDetail() {
     }
   }
 
-  const getDaysUntilExpiry = (expiryDate) => {
-    const today = new Date()
-    const expiry = new Date(expiryDate)
-    const diff = expiry - today
-    const days = Math.ceil(diff / (1000 * 60 * 60 * 24))
-    return days
-  }
-
   if (loading) {
     return (
       <div className="dashboard-layout">
@@ -116,7 +102,7 @@ export function MedicineDetail() {
     )
   }
 
-  const expiryDays = getDaysUntilExpiry(medicine.expiryDate)
+  const expiryDays = medicine.daysUntilExpiry
 
   return (
     <div className="dashboard-layout">
@@ -160,9 +146,10 @@ export function MedicineDetail() {
                 <p className="expiry-date">
                   Expires: {new Date(medicine.expiryDate).toLocaleDateString()}
                 </p>
-                <p className={`expiry-days ${expiryDays <= 0 ? 'expired' : expiryDays <= 30 ? 'expiring' : 'available'}`}>
+                <p className={`expiry-days ${medicine.status.toLowerCase()}`}>
                   {expiryDays > 0 ? `${expiryDays} days remaining` : expiryDays === 0 ? 'Expires today' : 'Expired'}
                 </p>
+                <p>{medicine.recommendation}</p>
               </div>
             </div>
 
@@ -193,7 +180,7 @@ export function MedicineDetail() {
               </div>
               <div className="info-item">
                 <label>Available for Donation</label>
-                <p>{medicine.availableForDonation ? '✅ Yes' : '❌ No'}</p>
+                <p>{medicine.safety?.eligible ? '✅ Yes' : '❌ No'}</p>
               </div>
               <div className="info-item">
                 <label>Added On</label>
@@ -210,7 +197,15 @@ export function MedicineDetail() {
           </div>
         </div>
 
+        <SafetyAssessment safety={medicine.safety} />
+        <p>Correct missing or inaccurate label details using Edit Medicine. Ask an administrator to complete or renew safety verification.
+          Incomplete records can remain in your inventory.</p>
+        <button type="button" className="btn-secondary" onClick={loadMedicine}>Refresh safety assessment</button>
         <div className="detail-actions">
+          <Link to={`/donations/new?medicineId=${id}`} className="btn-secondary">
+            Create Donation Listing
+          </Link>
+          <Link to="/donations?mine=true" className="btn-secondary">My Donation Listings</Link>
           <Link to={`/medicines/${id}/edit`} className="btn-primary">
             Edit Medicine
           </Link>

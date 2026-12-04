@@ -1,0 +1,51 @@
+.donation-page { min-width: 0; }
+.donation-page .medicines-header { gap: 20px; }
+.donation-notice { background: #eff6ff; color: #1e3a8a; border-left: 4px solid #2563eb; padding: 16px; margin: 20px 0; line-height: 1.7; }
+.donation-toolbar, .donation-tabs, .donation-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.donation-toolbar { justify-content: space-between; margin: 24px 0; }
+.donation-tabs button { padding: 12px 18px; border: 1px solid #cbd5e1; border-radius: 8px; background: white; cursor: pointer; }
+.donation-tabs button[aria-pressed="true"] { background: #1d4ed8; color: white; border-color: #1d4ed8; }
+.donation-page .medicines-filters { flex-wrap: wrap; }
+.donation-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 20px; }
+.donation-card { background: white; border: 1px solid #dce3eb; border-radius: 12px; overflow: hidden; }
+.donation-card > img { width: 100%; height: 190px; object-fit: contain; background: #f8fafc; }
+.donation-card-body { padding: 22px; }
+.donation-card h2 { font-size: 21px; }
+.donation-card p, .donation-detail p { line-height: 1.7; }
+.donation-description { white-space: pre-wrap; overflow-wrap: anywhere; }
+.donation-card .donation-description { max-height: 100px; overflow-y: auto; }
+.donation-status { display: inline-block; padding: 6px 12px; border-radius: 16px; font-size: 13px; font-weight: 700; background: #e2e8f0; color: #334155; }
+.donation-status.active { background: #dcfce7; color: #166534; }
+.donation-status.expired { background: #fee2e2; color: #991b1b; }
+.donation-status.unavailable { background: #fef3c7; color: #92400e; }
+.donation-status.reviewrequired { background: #fef3c7; color: #92400e; }
+.safety-review-form { display: grid; gap: 16px; }
+.safety-review-form label:not(.donation-confirm) { display: grid; gap: 8px; }
+.safety-review-form select { padding: 10px; max-width: 100%; }
+.safety-review-form input:not([type='checkbox']) { width: 100%; box-sizing: border-box; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; font: inherit; }
+.donation-page details > summary { cursor: pointer; font-weight: 600; }
+.donation-detail { margin-top: 24px; padding: 28px; background: white; border-radius: 12px; }
+.donation-detail-image { width: 100%; max-height: 320px; object-fit: contain; }
+.donation-info { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; }
+.donation-info dt { font-weight: 700; color: #475569; }
+.donation-info dd { margin: 8px 0 0; overflow-wrap: anywhere; }
+.donation-page textarea { width: 100%; padding: 12px; box-sizing: border-box; border: 1px solid #cbd5e1; border-radius: 8px; font: inherit; }
+.donation-confirm { display: flex; gap: 12px; align-items: flex-start; line-height: 1.7; }
+.donation-confirm input { margin-top: 7px; }
+.donation-page button:disabled { opacity: 0.6; cursor: not-allowed; }
+.donation-page .alert { padding: 16px; margin: 20px 0; }
+.matching-controls { border: 0; padding: 0; margin: 0; min-width: 0; }
+.matching-controls .donation-detail > button { margin-top: 16px; }
+.matching-factors li { margin: 10px 0; line-height: 1.7; overflow-wrap: anywhere; }
+.matching-results .donation-detail > .btn-small { display: inline-block; margin-top: 18px; }
+.request-history { padding-left: 24px; }
+.request-history li { margin: 8px 0; line-height: 1.6; }
+
+@media (min-width: 769px) and (max-width: 1024px) {
+  .medicines-main.donation-page, .add-medicine-main.donation-page { margin-left: 250px; }
+}
+
+@media (max-width: 600px) {
+  .donation-grid { grid-template-columns: 1fr; }
+  .donation-detail { padding: 16px; }
+}
