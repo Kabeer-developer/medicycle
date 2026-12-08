@@ -1,0 +1,28 @@
+.moderation-page { max-width: 1120px; }
+.moderation-panel { margin: 18px 0; padding: 20px; border: 1px solid #d5e0e9; border-radius: 12px; background: #fff; }
+.moderation-panel h2 { margin-top: 0; }
+.moderation-form, .moderation-form label { display: grid; gap: 12px; }
+.moderation-form label, .moderation-reason, .moderation-filter { color: #2e3f4e; font-weight: 600; }
+.moderation-form select, .moderation-form textarea, .moderation-reason textarea, .moderation-filter select {
+  width: 100%; min-height: 40px; padding: 8px 10px; border: 1px solid #b9c6d2; border-radius: 6px; background: #fff; color: #243746; font: inherit;
+}
+.moderation-privacy { color: #536574; }
+.moderation-tabs { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0; }
+.moderation-tabs button { padding: 8px 12px; border: 1px solid #bdd0ca; border-radius: 6px; background: #f2f7f5; color: #1e5949; cursor: pointer; }
+.moderation-tabs button[aria-pressed="true"] { background: #1e6a58; color: #fff; }
+.moderation-filter { display: flex; align-items: center; gap: 10px; max-width: 360px; margin: 12px 0; }
+.moderation-filter select { flex: 1; }
+.moderation-filter input { flex: 1; min-width: 0; min-height: 40px; padding: 8px 10px; border: 1px solid #b9c6d2; border-radius: 6px; background: #fff; color: #243746; font: inherit; }
+.moderation-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.moderation-heading h2, .moderation-heading p { margin: 0; }
+.moderation-heading p { color: #536574; }
+.moderation-state, .moderation-severity { padding: 5px 10px; border-radius: 999px; background: #eef2f5; color: #415261; font-size: .85rem; font-weight: 700; }
+.moderation-state.inreview, .moderation-severity.warning { background: #fff2d6; color: #74510b; }
+.moderation-state.resolved, .moderation-severity.info { background: #e3f4eb; color: #176444; }
+.moderation-state.dismissed, .moderation-severity.high { background: #fde7e7; color: #8d2929; }
+.moderation-report-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.moderation-reason { display: grid; gap: 6px; margin: 14px 0; }
+.moderation-user { margin: 18px 0; padding: 14px; border-left: 3px solid #83b9a2; background: #f7faf9; }
+.moderation-user h3 { margin-top: 0; }
+.moderation-event { border-left: 4px solid #cbd5df; }
+.moderation-event.high { border-left-color: #bf4848; }

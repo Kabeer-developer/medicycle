@@ -1,7 +1,7 @@
 const mongoose = require('mongoose')
 const { createApp } = require('./app')
 const { connectDatabase } = require('./config/database')
-const { mongoUri, port } = require('./config/env')
+const { mongoUri, nodeEnv, port } = require('./config/env')
 const ExpiryReminder = require('./models/ExpiryReminder')
 const { startExpiryMonitor } = require('./services/expiryService')
 const Recall = require('./models/Recall')
@@ -9,6 +9,14 @@ const RecallNotification = require('./models/RecallNotification')
 const { startRecallMonitor } = require('./services/recallService')
 const MedicineRequest = require('./models/MedicineRequest')
 const { startReservationMonitor } = require('./services/reservationService')
+const Notification = require('./models/Notification')
+const Organization = require('./models/Organization')
+const Review = require('./models/Review')
+const AbuseReport = require('./models/AbuseReport')
+const TrustEvent = require('./models/TrustEvent')
+const LoginSession = require('./models/LoginSession')
+const SecurityEvent = require('./models/SecurityEvent')
+const IdempotencyRecord = require('./models/IdempotencyRecord')
 
 let stopExpiryMonitor
 let stopRecallMonitor
@@ -26,14 +34,22 @@ if (!mongoUri) {
   connectDatabase(mongoUri)
     .then(async () => {
       console.log('MongoDB connected.')
-      await Promise.all([ExpiryReminder.init(), Recall.init(), RecallNotification.init(), MedicineRequest.init()])
+      await Promise.all([
+        ExpiryReminder.init(), Recall.init(), RecallNotification.init(),
+        MedicineRequest.init(), Notification.init(), Organization.init(), Review.init(),
+        AbuseReport.init(), TrustEvent.init(),
+        LoginSession.init(), SecurityEvent.init(), IdempotencyRecord.init(),
+      ])
       if (!shuttingDown) {
         stopExpiryMonitor = startExpiryMonitor()
         stopRecallMonitor = startRecallMonitor()
         stopReservationMonitor = startReservationMonitor()
       }
     })
-    .catch((error) => console.error(`Database/safety monitor startup failed: ${error.message}`))
+    .catch((error) => {
+      const detail = nodeEnv === 'production' ? error.name : error.message
+      console.error(`Database/safety monitor startup failed: ${detail}`)
+    })
 }
 
 function shutdown(signal) {

@@ -14,16 +14,37 @@ const safetyReviewSchema = new mongoose.Schema({
 }, { _id: false })
 
 const reservationHistorySchema = new mongoose.Schema({
-  action: { type: String, enum: ['Reserved', 'Cancelled', 'Expired', 'Invalidated'], required: true },
-  status: { type: String, enum: ['Active', 'Cancelled', 'Expired', 'Invalidated'], required: true },
+  action: { type: String, enum: ['Reserved', 'Cancelled', 'Expired', 'Invalidated', 'Completed'], required: true },
+  status: { type: String, enum: ['Active', 'Cancelled', 'Expired', 'Invalidated', 'Completed'], required: true },
   actorType: { type: String, enum: ['Recipient', 'Donor', 'System'], required: true },
   createdAt: { type: Date, required: true },
 }, { _id: false })
 
+const handoverHistorySchema = new mongoose.Schema({
+  action: { type: String, enum: ['Initiated', 'QrRefreshed', 'Scanned', 'DonorConfirmed', 'Completed', 'Expired', 'Invalidated'], required: true },
+  status: { type: String, enum: ['Initiated', 'Scanned', 'DonorConfirmed', 'Completed', 'Expired', 'Invalidated'], required: true },
+  actorType: { type: String, enum: ['Recipient', 'Donor', 'System'], required: true },
+  createdAt: { type: Date, required: true },
+}, { _id: false })
+
+const handoverSchema = new mongoose.Schema({
+  status: { type: String, enum: ['Initiated', 'Scanned', 'DonorConfirmed', 'Completed', 'Expired', 'Invalidated'], required: true },
+  qrTokenHash: { type: String, default: null, select: false },
+  qrExpiresAt: { type: Date, required: true },
+  qrScannedAt: { type: Date, default: null },
+  initiatedAt: { type: Date, required: true },
+  expiresAt: { type: Date, required: true },
+  donorConfirmedAt: { type: Date, default: null },
+  completedAt: { type: Date, default: null },
+  safetyPolicyVersionAtCompletion: { type: String, default: null },
+  history: { type: [handoverHistorySchema], required: true },
+})
+
 const donationListingSchema = new mongoose.Schema({
-  quantity: { type: Number, required: true, min: 1, validate: Number.isSafeInteger },
+  quantity: { type: Number, required: true, min: 0, validate: Number.isSafeInteger },
+  organizationId: { type: mongoose.Schema.Types.ObjectId, ref: 'Organization', default: null },
   description: { type: String, trim: true, maxlength: 2000, default: '' },
-  status: { type: String, enum: ['Active', 'Cancelled'], default: 'Active' },
+  status: { type: String, enum: ['Active', 'Cancelled', 'Completed'], default: 'Active' },
   unusedConfirmed: { type: Boolean, required: true, validate: (value) => value === true },
   cancelledAt: { type: Date, default: null },
   reservations: {
@@ -31,12 +52,13 @@ const donationListingSchema = new mongoose.Schema({
       requestId: { type: mongoose.Schema.Types.ObjectId, ref: 'MedicineRequest', required: true },
       requesterId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
       quantity: { type: Number, required: true, min: 1, validate: Number.isSafeInteger },
-      status: { type: String, enum: ['Active', 'Cancelled', 'Expired', 'Invalidated'], required: true, default: 'Active' },
+      status: { type: String, enum: ['Active', 'Cancelled', 'Expired', 'Invalidated', 'Completed'], required: true, default: 'Active' },
       expiresAt: { type: Date, required: true },
       createdAt: { type: Date, required: true },
       endedAt: { type: Date, default: null },
-      releaseReason: { type: String, enum: ['UserCancelled', 'Expired', 'SafetyChanged', null], default: null },
+      releaseReason: { type: String, enum: ['UserCancelled', 'Expired', 'SafetyChanged', 'TransferCompleted', null], default: null },
       history: { type: [reservationHistorySchema], required: true },
+      handovers: { type: [handoverSchema], default: [] },
     }],
     default: [],
   },

@@ -55,7 +55,7 @@ export function Register() {
   }
 
   return (
-    <div className="app-shell">
+    <div className="home-page">
       <Header />
       <div className="min-h-screen bg-gradient-to-br from-green-50 to-blue-50 flex items-center justify-center px-4 py-12">
         <div className="w-full max-w-md bg-white rounded-lg shadow-lg p-8">

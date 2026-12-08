@@ -1,16 +1,31 @@
-# React + Vite
+# MediCycle client
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+The client is a React/Vite single-page application. During local development,
+the Vite server proxies `/api` to `http://localhost:5000`.
 
-Currently, two official plugins are available:
+## Commands
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+```powershell
+npm install
+npm run dev
+npm test
+npm run lint
+npm run build
+```
 
-## React Compiler
+`npm test` runs the network-status component tests and native Node tests for API
+cache, retry, and offline-write behavior. The production build verifies that
+the SPA entry point and offline worker exist and that known server-only
+environment variable names are absent from generated assets.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Production configuration
 
-## Expanding the ESLint configuration
+Set `VITE_API_URL` at build time only when the API is on a different origin.
+Use the full API base URL ending in `/api`, for example
+`https://api.medicycle.example/api`. This value is public and is embedded in
+the frontend bundle; never put credentials in any `VITE_*` variable.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Publish the generated `dist` directory from an HTTPS host configured to serve
+`index.html` for SPA routes. The service worker caches the app shell/static
+assets after an online visit; it does not cache API responses or queue writes.
+See the root [deployment runbook](../DEPLOYMENT.md) and [user guide](../USER_GUIDE.md).

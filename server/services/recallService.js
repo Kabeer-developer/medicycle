@@ -5,6 +5,7 @@ const Medicine = require('../models/Medicine')
 const { requireSafetyAdmin } = require('./safetyService')
 const { normalizeRecallValue, isUnknown, matchRecall, publicRecall } = require('../utils/recalls')
 const { startOfDay } = require('../utils/expiry')
+const backgroundJobMonitor = require('./backgroundJobMonitor')
 
 function fail(message, status = 400) {
   const error = new Error(message)
@@ -247,13 +248,16 @@ async function readRecallNotification(id, userId) {
 }
 
 function startRecallMonitor() {
+  const jobName = 'recall-notification-monitor'
+  const intervalMs = 60000
+  backgroundJobMonitor.registerJob(jobName, intervalMs)
   let activeRun
   const run = () => {
     if (activeRun) return activeRun
-    activeRun = (async () => {
+    activeRun = backgroundJobMonitor.runJob(jobName, async () => {
       const recalls = await Recall.find({ $or: [{ status: 'Active' }, { notificationsPending: true }] }).lean()
       for (const recall of recalls) await syncRecallNotifications(recall)
-    })().catch((error) => console.error(`Recall notification monitoring failed: ${error.message}`))
+    }).catch((error) => console.error(`Recall notification monitoring failed: ${error.message}`))
       .finally(() => { activeRun = null })
     return activeRun
   }
@@ -263,10 +267,11 @@ function startRecallMonitor() {
   return async () => {
     clearInterval(timer)
     if (activeRun) await activeRun
+    backgroundJobMonitor.stopJob(jobName)
   }
 }
 
 module.exports = {
   getRecalls, getRecall, saveRecall, getRecallHistory, getAffectedMedicines,
-  getRecallNotifications, readRecallNotification, syncRecallNotifications, startRecallMonitor,
+  getRecallNotifications, readRecallNotification, syncRecallNotifications, syncUserNotifications, startRecallMonitor,
 }

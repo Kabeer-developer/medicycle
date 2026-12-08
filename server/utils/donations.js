@@ -10,6 +10,9 @@ function donationBlockers(medicine, quantity, now = new Date(), recalls) {
 }
 
 function getListingState(medicine, listing, donorActive, now = new Date(), recalls) {
+  if (listing.status === 'Completed') return { status: 'Completed', reasons: ['All listed units were handed over.'], safety: evaluateSafety(medicine, {
+    quantity: listing.quantity, unusedConfirmed: listing.unusedConfirmed, donorActive, stage: 'listing', now, recalls,
+  }) }
   const safety = evaluateSafety(medicine, {
     quantity: listing.quantity, unusedConfirmed: listing.unusedConfirmed, donorActive, stage: 'listing', now, recalls,
   })

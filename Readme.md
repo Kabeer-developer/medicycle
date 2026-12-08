@@ -55,9 +55,17 @@ The Vite development server proxies `/api` requests to the backend on port `5000
    `http://localhost:5000/api/health/ready` for API and database readiness.
 
 The health endpoint remains available if MongoDB is disconnected; readiness
-returns HTTP 503 until MongoDB connects. The client also reports API and
-database connectivity in its setup screen. `server/env.txt` is a local reference,
-not a dotenv file; use `server/example.env` as the safe configuration template.
+returns HTTP 503 until MongoDB connects. The client root route (`/`) is the
+public MediCycle homepage; signed-in users can open their dashboard from there.
+`server/env.txt` is a local reference, not a dotenv file; use `server/example.env`
+as the safe configuration template.
+
+## Project documentation
+
+- [Deployment runbook](./DEPLOYMENT.md)
+- [API reference](./API.md)
+- [User guide](./USER_GUIDE.md)
+- [Frontend development and verification](./client/README.md)
 
 ---
 
@@ -886,6 +894,26 @@ Validate the complete application before deployment.
 - Responsive UI.
 - Regression across all modules.
 
+### QA commands
+
+From the repository root, run the backend integration and regression suite:
+
+```powershell
+Set-Location server
+npm test
+```
+
+Run client component/API tests, lint, and the production build:
+
+```powershell
+Set-Location client
+npm test
+npm run lint
+npm run build
+```
+
+The backend suite exercises authentication, database-backed donation and handover workflows, authorization, safety constraints, and concurrent reservations. Its health API performance check measures 25 concurrent requests and enforces a 1.5-second p95 latency and 4 KiB response-size budget. Client tests cover the offline network-status component and API retry/cache behavior.
+
 ---
 
 ## Module 24: Production Deployment & Documentation
@@ -923,6 +951,12 @@ Prepare the application for a stable deployment and final release.
 - Secrets are not exposed in frontend builds.
 - Application works on desktop and mobile browsers.
 - Production smoke tests pass.
+
+Production configuration is validated at API startup. Configure the required
+server secrets in the hosting provider, build the frontend with its public
+`VITE_API_URL` if the API is on another origin, and follow the
+[deployment runbook](./DEPLOYMENT.md). No live hosting provider or production
+credentials are configured in this repository.
 
 ---
 

@@ -1,0 +1,36 @@
+.trust-page { max-width: 1120px; }
+.trust-panel { margin: 20px 0; padding: 22px; border: 1px solid #d5e0e9; border-radius: 12px; background: #fff; }
+.trust-panel h2 { margin-top: 0; }
+.trust-notice { color: #536574; }
+.trust-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 20px 0; }
+.trust-metrics > div { display: grid; gap: 4px; padding: 14px; border-radius: 8px; background: #f2f6f8; }
+.trust-metrics strong { color: #1e6a58; font-size: 1.4rem; }
+.trust-metrics span { color: #536574; font-size: .9rem; }
+.trust-badges { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; margin: 12px 0; padding: 0; list-style: none; }
+.trust-badges li { padding: 12px; border: 1px solid #d5e0e9; border-radius: 8px; }
+.trust-badges li.earned { border-color: #9acfb2; background: #f0faf4; }
+.trust-badges li > strong { display: block; }
+.trust-badges li > span { color: #526170; font-size: .85rem; }
+.trust-badges p { margin-bottom: 0; color: #536574; font-size: .9rem; }
+.trust-rating-distribution { display: flex; flex-wrap: wrap; gap: 16px; padding: 0; list-style: none; }
+.trust-review { padding: 14px 0; border-top: 1px solid #e6edf2; }
+.trust-review header, .trust-admin-review-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.trust-review header time { margin-left: auto; color: #657483; font-size: .9rem; }
+.trust-review-comment { white-space: pre-wrap; overflow-wrap: anywhere; }
+.trust-admin-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.trust-admin-filters select, .trust-reason textarea { min-height: 40px; padding: 8px 10px; border: 1px solid #b9c6d2; border-radius: 6px; background: #fff; color: #243746; font: inherit; }
+.trust-reason { display: grid; gap: 6px; margin-top: 14px; color: #2e3f4e; font-weight: 600; }
+.trust-reason textarea { width: 100%; }
+.trust-state { padding: 5px 10px; border-radius: 999px; background: #eef2f5; color: #415261; font-size: .85rem; font-weight: 700; }
+.trust-state.published { background: #e3f4eb; color: #176444; }
+.trust-state.pending { background: #fff2d6; color: #74510b; }
+.trust-state.rejected, .trust-state.hidden { background: #fde7e7; color: #8d2929; }
+.trust-admin-review-heading { justify-content: space-between; }
+.trust-admin-review-heading h2, .trust-admin-review-heading p { margin: 0; }
+.trust-panel blockquote { margin: 12px 0; padding: 10px 14px; border-left: 3px solid #83b9a2; background: #f7faf9; white-space: pre-wrap; overflow-wrap: anywhere; }
+.trust-review-form { margin: 20px 0; padding: 16px; border: 1px solid #d5e0e9; border-radius: 8px; background: #f8fafb; }
+.trust-review-form form { display: grid; justify-items: start; gap: 12px; }
+.trust-review-form label { display: grid; gap: 6px; color: #2e3f4e; font-weight: 600; }
+.trust-review-form select, .trust-review-form textarea { min-width: 220px; max-width: 100%; padding: 8px 10px; border: 1px solid #b9c6d2; border-radius: 6px; font: inherit; }
+.trust-review-form fieldset { display: flex; flex-wrap: wrap; gap: 12px; border: 1px solid #d5e0e9; border-radius: 6px; }
+.trust-review-form fieldset label { display: flex; align-items: center; gap: 6px; font-weight: 400; }

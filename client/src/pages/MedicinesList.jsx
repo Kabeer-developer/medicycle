@@ -1,6 +1,7 @@
 import { useEffect, useState, useCallback } from 'react'
 import { Link } from 'react-router-dom'
 import { Sidebar } from '../components/Sidebar'
+import { authenticatedRequest } from '../api'
 import '../styles/MedicinesList.css'
 
 export function MedicinesList() {
@@ -13,23 +14,13 @@ export function MedicinesList() {
     try {
       setLoading(true)
       setError('')
-      const token = localStorage.getItem('accessToken')
       const params = new URLSearchParams()
 
       if (filters.status) params.append('status', filters.status)
       if (filters.search) params.append('search', filters.search)
       if (filters.sortBy) params.append('sortBy', filters.sortBy)
 
-      const res = await fetch(`/api/medicines?${params}`, {
-        headers: { Authorization: `Bearer ${token}` },
-      })
-
-      if (res.ok) {
-        const data = await res.json()
-        setMedicines(data)
-      } else {
-        setError('Failed to load medicines')
-      }
+      setMedicines(await authenticatedRequest(`/medicines?${params}`))
     } catch (err) {
       setError(err.message)
     } finally {
@@ -46,17 +37,8 @@ export function MedicinesList() {
     if (!window.confirm('Are you sure you want to delete this medicine?')) return
 
     try {
-      const token = localStorage.getItem('accessToken')
-      const res = await fetch(`/api/medicines/${id}`, {
-        method: 'DELETE',
-        headers: { Authorization: `Bearer ${token}` },
-      })
-
-      if (res.ok) {
-        setMedicines(medicines.filter((m) => m._id !== id))
-      } else {
-        setError('Failed to delete medicine')
-      }
+      await authenticatedRequest(`/medicines/${id}`, { method: 'DELETE' })
+      setMedicines(medicines.filter((m) => m._id !== id))
     } catch (err) {
       setError(err.message)
     }

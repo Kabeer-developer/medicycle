@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Sidebar } from '../components/Sidebar'
+import { authenticatedRequest } from '../api'
 import '../styles/AddMedicine.css'
 
 export function AddMedicineForm() {
@@ -29,20 +30,11 @@ export function AddMedicineForm() {
 
   const loadMedicine = useCallback(async () => {
     try {
-      const token = localStorage.getItem('accessToken')
-      const res = await fetch(`/api/medicines/${id}`, {
-        headers: { Authorization: `Bearer ${token}` },
+      const data = await authenticatedRequest(`/medicines/${id}`, { offlineFallback: false })
+      setForm({
+        ...data,
+        expiryDate: data.expiryDate.split('T')[0],
       })
-
-      if (res.ok) {
-        const data = await res.json()
-        setForm({
-          ...data,
-          expiryDate: data.expiryDate.split('T')[0],
-        })
-      } else {
-        setError('Failed to load medicine')
-      }
     } catch (err) {
       setError(err.message)
     }
@@ -76,28 +68,19 @@ export function AddMedicineForm() {
         return
       }
 
-      const token = localStorage.getItem('accessToken')
       const method = isEdit ? 'PUT' : 'POST'
-      const url = isEdit ? `/api/medicines/${id}` : '/api/medicines'
-
-      const res = await fetch(url, {
+      await authenticatedRequest(isEdit ? `/medicines/${id}` : '/medicines', {
         method,
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify(form),
       })
 
-      if (res.ok) {
-        setSuccess(isEdit ? 'Medicine updated!' : 'Medicine added!')
-        setTimeout(() => {
-          navigate('/medicines')
-        }, 1500)
-      } else {
-        const data = await res.json()
-        setError(data.error || 'Failed to save medicine')
-      }
+      setSuccess(isEdit ? 'Medicine updated!' : 'Medicine added!')
+      setTimeout(() => {
+        navigate('/medicines')
+      }, 1500)
     } catch (err) {
       setError(err.message)
     } finally {

@@ -1,17 +1,19 @@
 const mongoose = require('mongoose')
 const Medicine = require('../models/Medicine')
 const MedicineRequest = require('../models/MedicineRequest')
+const Organization = require('../models/Organization')
 const User = require('../models/User')
 const { evaluateSafety } = require('../utils/safety')
 const { getListingState } = require('../utils/donations')
 const { activeReservations, availableQuantity } = require('../utils/reservations')
 const { revalidateMedicine } = require('./safetyService')
 const recallRegistry = require('./recallRegistry')
+const backgroundJobMonitor = require('./backgroundJobMonitor')
 
 const RESERVATION_DURATION_MS = 48 * 60 * 60 * 1000
 const pageSize = 25
 const medicineFields = 'userId name genericName strength form manufacturer batchNumber expiryDate packagingCondition quantity availableForDonation safetyReview donationListings __v'
-const statuses = ['Active', 'Cancelled', 'Expired', 'Invalidated']
+const statuses = ['Active', 'Cancelled', 'Completed', 'Expired', 'Invalidated']
 
 function fail(message, status = 400) {
   const error = new Error(message)
@@ -69,14 +71,22 @@ async function expireReservationsForMedicine(medicineId, now = new Date()) {
         'donationListings.$[listing].reservations.$[reservation].status': 'Expired',
         'donationListings.$[listing].reservations.$[reservation].endedAt': now,
         'donationListings.$[listing].reservations.$[reservation].releaseReason': 'Expired',
+        'donationListings.$[listing].reservations.$[reservation].handovers.$[handover].status': 'Expired',
+        'donationListings.$[listing].reservations.$[reservation].handovers.$[handover].qrTokenHash': null,
       },
-      $push: { 'donationListings.$[listing].reservations.$[reservation].history': event },
+      $push: {
+        'donationListings.$[listing].reservations.$[reservation].history': event,
+        'donationListings.$[listing].reservations.$[reservation].handovers.$[handover].history': {
+          action: 'Expired', status: 'Expired', actorType: 'System', createdAt: now,
+        },
+      },
       $inc: { __v: 1 },
     }, {
       returnDocument: 'after', runValidators: true,
       arrayFilters: [
         { 'listing._id': target.listing._id },
         { 'reservation._id': target.reservation._id, 'reservation.status': 'Active', 'reservation.expiresAt': { $lte: now } },
+        { 'handover.status': { $in: ['Initiated', 'Scanned', 'DonorConfirmed'] } },
       ],
     })
     if (updated) expired += 1
@@ -120,14 +130,22 @@ async function reconcileReservationsForMedicine(medicineId, now = new Date()) {
         'donationListings.$[listing].reservations.$[reservation].status': 'Invalidated',
         'donationListings.$[listing].reservations.$[reservation].endedAt': now,
         'donationListings.$[listing].reservations.$[reservation].releaseReason': 'SafetyChanged',
+        'donationListings.$[listing].reservations.$[reservation].handovers.$[handover].status': 'Invalidated',
+        'donationListings.$[listing].reservations.$[reservation].handovers.$[handover].qrTokenHash': null,
       },
-      $push: { 'donationListings.$[listing].reservations.$[reservation].history': event },
+      $push: {
+        'donationListings.$[listing].reservations.$[reservation].history': event,
+        'donationListings.$[listing].reservations.$[reservation].handovers.$[handover].history': {
+          action: 'Invalidated', status: 'Invalidated', actorType: 'System', createdAt: now,
+        },
+      },
       $inc: { __v: 1 },
     }, {
       returnDocument: 'after', runValidators: true,
       arrayFilters: [
         { 'listing._id': target.listing._id },
         { 'reservation._id': target.reservation._id, 'reservation.status': 'Active' },
+        { 'handover.status': { $in: ['Initiated', 'Scanned', 'DonorConfirmed'] } },
       ],
     })
     if (!updated) continue
@@ -175,6 +193,8 @@ function presentReservation(medicine, listing, reservation, request, donor, requ
     safety: { outcome: safety.outcome, reasons: safety.reasons },
     canCancel: reservation.status === 'Active' &&
       [String(request.requesterId), String(request.donorId)].includes(String(viewerId)),
+    canInitiateHandover: reservation.status === 'Active' && request.status === 'Approved' &&
+      String(medicine.userId) === String(viewerId),
   }
 }
 
@@ -270,6 +290,13 @@ async function reserveApprovedRequest(requestId, requesterId) {
     if (!medicine) fail('Medicine inventory no longer exists.', 404)
     const listing = findListing(medicine, request.listingId)
     if (!listing || listing.status !== 'Active') fail('The donation listing is no longer active.', 409)
+    if (listing.organizationId) {
+      const organization = await Organization.findOne({
+        _id: listing.organizationId, ownerId: medicine.userId,
+        status: 'Active', verificationStatus: 'Verified',
+      }).select('_id').lean()
+      if (!organization) fail('Organization verification or status no longer permits reservation.', 409)
+    }
     const now = new Date()
     const donor = await User.findById(medicine.userId).select('status').lean()
     const recalls = await recallRegistry.loadRecallRegistry()
@@ -344,6 +371,10 @@ async function cancelReservation(reservationId, actorId) {
   }
   if (current.reservation.status !== 'Active') fail(`A ${current.reservation.status.toLowerCase()} reservation cannot be cancelled.`, 409)
   const now = new Date()
+  if ((current.reservation.handovers || []).some((handover) =>
+    ['Initiated', 'Scanned', 'DonorConfirmed'].includes(handover.status) &&
+    new Date(handover.expiresAt).getTime() > now.getTime()
+  )) fail('An active handover must expire before its reservation can be cancelled.', 409)
   const updated = await Medicine.findOneAndUpdate({
     _id: medicine._id, __v: medicine.__v,
     donationListings: { $elemMatch: {
@@ -384,10 +415,13 @@ async function cancelReservation(reservationId, actorId) {
 }
 
 function startReservationMonitor() {
+  const jobName = 'reservation-monitor'
+  const intervalMs = 60 * 1000
+  backgroundJobMonitor.registerJob(jobName, intervalMs)
   let activeRun = null
   const run = () => {
     if (activeRun) return activeRun
-    activeRun = reconcileAllReservations()
+    activeRun = backgroundJobMonitor.runJob(jobName, () => reconcileAllReservations())
       .catch((error) => console.error(`Reservation monitoring failed: ${error.message}`))
       .finally(() => { activeRun = null })
     return activeRun
@@ -398,6 +432,7 @@ function startReservationMonitor() {
   return async () => {
     clearInterval(timer)
     if (activeRun) await activeRun
+    backgroundJobMonitor.stopJob(jobName)
   }
 }
 

@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom'
 import { AuthProvider } from './contexts/AuthContext'
 import { ProtectedRoute } from './components/ProtectedRoute'
@@ -23,6 +24,16 @@ import { LocationSettings } from './pages/LocationSettings'
 import { DonationMatching } from './pages/DonationMatching'
 import { Requests } from './pages/Requests'
 import { Reservations } from './pages/Reservations'
+import { Notifications } from './pages/Notifications'
+import { OrganizationDashboard } from './pages/OrganizationDashboard'
+import { OrganizationsAdmin } from './pages/OrganizationsAdmin'
+import { TrustProfile } from './pages/TrustProfile'
+import { TrustReviewAdmin } from './pages/TrustReviewAdmin'
+import { AbuseModeration } from './pages/AbuseModeration'
+import { ImpactDashboard } from './pages/ImpactDashboard'
+import { AdminDashboard } from './pages/AdminDashboard'
+import { ReportForm, MyReports } from './pages/Reports'
+const Handovers = lazy(() => import('./pages/Handovers').then((module) => ({ default: module.Handovers })))
 import App from './App'
 
 export default function MainApp() {
@@ -114,6 +125,24 @@ export default function MainApp() {
           <Route path="/matches" element={<ProtectedRoute><DonationMatching /></ProtectedRoute>} />
           <Route path="/requests" element={<ProtectedRoute><Requests /></ProtectedRoute>} />
           <Route path="/reservations" element={<ProtectedRoute><Reservations /></ProtectedRoute>} />
+          <Route path="/notifications" element={<ProtectedRoute><Notifications /></ProtectedRoute>} />
+          <Route path="/organization" element={<ProtectedRoute><OrganizationDashboard /></ProtectedRoute>} />
+          <Route path="/admin/organizations" element={<ProtectedRoute><OrganizationsAdmin /></ProtectedRoute>} />
+          <Route path="/trust/users/:id" element={<ProtectedRoute><TrustProfile /></ProtectedRoute>} />
+          <Route path="/trust/organizations/:id" element={<ProtectedRoute><TrustProfile /></ProtectedRoute>} />
+          <Route path="/admin/trust-reviews" element={<ProtectedRoute><TrustReviewAdmin /></ProtectedRoute>} />
+          <Route path="/admin/moderation" element={<ProtectedRoute><AbuseModeration /></ProtectedRoute>} />
+          <Route path="/admin" element={<ProtectedRoute><AdminDashboard /></ProtectedRoute>} />
+          <Route path="/impact" element={<ProtectedRoute><ImpactDashboard /></ProtectedRoute>} />
+          <Route path="/reports/new" element={<ProtectedRoute><ReportForm /></ProtectedRoute>} />
+          <Route path="/reports/mine" element={<ProtectedRoute><MyReports /></ProtectedRoute>} />
+          <Route path="/handovers" element={
+            <ProtectedRoute>
+              <Suspense fallback={<p role="status">Loading donation handovers...</p>}>
+                <Handovers />
+              </Suspense>
+            </ProtectedRoute>
+          } />
 
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useAuth } from '../contexts/AuthContext'
 import { Sidebar } from '../components/Sidebar'
+import { authenticatedRequest } from '../api'
 import '../styles/Dashboard.css'
 
 export function DashboardPage() {
@@ -14,26 +15,13 @@ export function DashboardPage() {
     async function loadDashboardData() {
       try {
         setLoading(true)
-        const token = localStorage.getItem('accessToken')
-
-        const [statsRes, activitiesRes] = await Promise.all([
-          fetch('/api/medicines/stats', {
-            headers: { Authorization: `Bearer ${token}` },
-          }),
-          fetch('/api/medicines/activities', {
-            headers: { Authorization: `Bearer ${token}` },
-          }),
+        const [statsData, activitiesData] = await Promise.all([
+          authenticatedRequest('/medicines/stats'),
+          authenticatedRequest('/medicines/activities'),
         ])
 
-        if (statsRes.ok) {
-          const statsData = await statsRes.json()
-          setStats(statsData)
-        }
-
-        if (activitiesRes.ok) {
-          const activitiesData = await activitiesRes.json()
-          setActivities(activitiesData)
-        }
+        setStats(statsData)
+        setActivities(activitiesData)
       } catch (err) {
         setError(err.message)
       } finally {

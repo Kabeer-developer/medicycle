@@ -5,6 +5,7 @@ import { SafetyAssessment } from '../components/SafetyAssessment'
 import { authenticatedRequest } from '../api'
 import '../styles/MedicinesList.css'
 import '../styles/DonationMarketplace.css'
+import '../styles/Organization.css'
 
 export function DonationDetail() {
   const { id } = useParams()
@@ -97,6 +98,9 @@ export function DonationDetail() {
                 ['Unused pack', listing.unusedConfirmed ? 'Confirmed by donor' : 'Not confirmed'],
                 ['Expiry date', new Date(listing.medicine.expiryDate).toLocaleDateString(undefined, { timeZone: 'UTC' })],
                 ['Donor', listing.donor.displayName],
+                ...(listing.organization?.verified
+                  ? [['Organization', `${listing.organization.name} (${listing.organization.type}) — verified`]]
+                  : []),
                 ['Listed on', new Date(listing.createdAt).toLocaleString()],
                 ['Updated on', new Date(listing.updatedAt).toLocaleString()],
                 ...(listing.cancelledAt ? [['Cancelled on', new Date(listing.cancelledAt).toLocaleString()]] : []),
@@ -104,8 +108,13 @@ export function DonationDetail() {
             </dl>
             <h2>Donation description</h2>
             <p className="donation-description">{listing.description || 'No description provided.'}</p>
-            <p>Only the donor name is displayed. Private account and contact information is not shared.</p>
+            <p>Only the donor name and, when verified, organization name and type are displayed.
+              Private account and contact information is not shared.</p>
             <div className="donation-actions">
+              {listing.organization?._id && <Link to={`/trust/organizations/${listing.organization._id}`}>
+                Organization trust profile
+              </Link>}
+              {!listing.canManage && <Link to={`/reports/new?type=Listing&id=${listing._id}`}>Report listing</Link>}
               {listing.canManage && listing.status !== 'Cancelled' && <>
                 <Link className="btn-small edit" to={`/donations/${id}/edit`}>Edit listing</Link>
                 <button className="btn-small delete" type="button" disabled={cancelling} onClick={cancelListing}>

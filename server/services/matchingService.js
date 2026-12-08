@@ -82,7 +82,9 @@ function rankListing(listing, criteria, now) {
     criteria.nearby ? 10 : 0, criteria.nearby
       ? `About ${listing.distanceKm} km between approximate areas. Nearer listings earn more points within your radius.`
       : 'No search area supplied. Distance is unknown and does not affect ranking.')
-  factor('organization', 0, 0, 'Organization verification is not available yet; no verified badge or ranking boost is inferred.')
+  factor('organization', 0, 0, listing.organization?.verified
+    ? 'Verified organization badge recorded; verification does not add ranking points.'
+    : 'No verified organization badge recorded; no ranking boost is inferred.')
   factor('reputation', 0, 0, 'Donor reliability history is not available. No trust score, completed donations, or reputation boost is inferred.')
   return {
     listing, daysUntilExpiry,
@@ -93,7 +95,8 @@ function rankListing(listing, criteria, now) {
       accountStatus: 'Active',
       safetyReviewValidUntil: listing.safety.reviewValidUntil,
       unusedSealedConfirmed: listing.unusedConfirmed === true,
-      organizationVerification: 'NotRecorded', reputation: 'NotAvailable',
+      organizationVerification: listing.organization?.verified ? 'Verified' : 'NotRecorded',
+      reputation: 'NotAvailable',
       notice: 'Account activity and recorded listing checks are not identity, organization, medical suitability, or donor reliability certification.',
     },
   }

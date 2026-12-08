@@ -5,7 +5,7 @@ const User = require('../models/User')
 const donations = require('./donationService')
 const { revalidateMedicine } = require('./safetyService')
 
-const statuses = ['Pending', 'Approved', 'Rejected', 'Cancelled']
+const statuses = ['Pending', 'Approved', 'Rejected', 'Cancelled', 'Completed']
 const pageSize = 25
 
 function fail(message, status = 400) {
@@ -34,6 +34,7 @@ function notification(recipientId, event, medicineName, quantity, createdAt) {
     Approved: 'Request approved',
     Rejected: 'Request declined',
     Cancelled: 'Request cancelled',
+    HandoverCompleted: 'Donation handover completed',
   }[event]
   return {
     recipientId, event, createdAt,
@@ -106,6 +107,10 @@ async function presentRequests(records, viewerId) {
         _id: String(reservation._id), status: reservationExpired ? 'Expired' : reservation.status,
         expiresAt: reservation.expiresAt,
         releaseReason: reservationExpired ? 'Expired' : reservation.releaseReason || null,
+        handover: reservation.handovers?.length ? (() => {
+          const current = reservation.handovers[reservation.handovers.length - 1]
+          return { _id: String(current._id), status: current.status, expiresAt: current.expiresAt }
+        })() : null,
       } : null,
       canReserve: requesterId === String(viewerId) && request.status === 'Approved' && !hasActiveReservation,
       createdAt: request.createdAt, updatedAt: request.updatedAt,

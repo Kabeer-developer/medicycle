@@ -2,7 +2,7 @@ import { Header } from '../components/Header'
 
 export function Unauthorized() {
   return (
-    <div className="app-shell">
+    <div className="home-page">
       <Header />
       <div className="min-h-screen bg-gradient-to-br from-red-50 to-orange-50 flex items-center justify-center px-4">
         <div className="text-center">

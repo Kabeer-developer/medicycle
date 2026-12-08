@@ -90,6 +90,7 @@ export function Reservations() {
                 UserCancelled: 'Cancelled by a participant.',
                 Expired: 'The 48-hour reservation period ended.',
                 SafetyChanged: 'Fresh safety or listing checks no longer pass.',
+                TransferCompleted: 'Completed through a confirmed handover.',
               }[reservation.releaseReason]}</p>}
               <p>Current safety status: {reservation.safety.outcome}. {reservation.safety.reasons.join(' ')}</p>
               {reservation.request.details && <p>Request details: {reservation.request.details}</p>}
@@ -101,6 +102,9 @@ export function Reservations() {
               ))}</ol>
               <div className="donation-actions">
                 <Link to={`/requests?scope=${scope === 'incoming' ? 'incoming' : 'outgoing'}`}>View request history</Link>
+                {reservation.canInitiateHandover && reservation.status === 'Active' && (
+                  <Link to={`/handovers?reservation=${reservation._id}`}>Initiate handover</Link>
+                )}
                 {reservation.canCancel && <button type="button" disabled={Boolean(busy)}
                   onClick={() => cancel(reservation)}>{busy === reservation._id ? 'Cancelling...' : 'Cancel reservation'}</button>}
               </div>

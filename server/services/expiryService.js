@@ -2,6 +2,7 @@ const Medicine = require('../models/Medicine')
 const ExpiryReminder = require('../models/ExpiryReminder')
 const { expiryRanges, getExpiryInfo } = require('../utils/expiry')
 const recallRegistry = require('./recallRegistry')
+const backgroundJobMonitor = require('./backgroundJobMonitor')
 
 async function syncMedicineReminders(medicine, now = new Date()) {
   const scope = { userId: medicine.userId, medicineId: medicine._id }
@@ -74,10 +75,13 @@ async function getExpiryDashboard(userId) {
 }
 
 function startExpiryMonitor() {
+  const jobName = 'expiry-monitor'
+  const intervalMs = 60 * 60 * 1000
+  backgroundJobMonitor.registerJob(jobName, intervalMs)
   let activeRun = null
   const run = () => {
     if (activeRun) return activeRun
-    activeRun = monitorExpiry()
+    activeRun = backgroundJobMonitor.runJob(jobName, () => monitorExpiry())
       .catch((error) => console.error(`Expiry monitoring failed: ${error.message}`))
       .finally(() => { activeRun = null })
     return activeRun
@@ -88,6 +92,7 @@ function startExpiryMonitor() {
   return async () => {
     clearInterval(timer)
     if (activeRun) await activeRun
+    backgroundJobMonitor.stopJob(jobName)
   }
 }
 

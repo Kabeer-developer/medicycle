@@ -1,4 +1,5 @@
 import { useState, useCallback } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
 import { Sidebar } from '../components/Sidebar'
 import '../styles/Profile.css'
@@ -18,6 +19,7 @@ export function Profile() {
   const [success, setSuccess] = useState('')
   const [loading, setLoading] = useState(false)
   const { user, updateProfile, changePassword } = useAuth()
+  const navigate = useNavigate()
 
   if (user && formData.firstName === '' && formData.lastName === '' && formData.phone === '') {
     setFormData({
@@ -81,7 +83,10 @@ export function Profile() {
       setLoading(true)
       try {
         await changePassword(passwordData.oldPassword, passwordData.newPassword)
-        setSuccess('Password changed successfully.')
+        navigate('/login', {
+          replace: true,
+          state: { message: 'Password changed. Sign in again with your new password.' },
+        })
         setPasswordData({
           oldPassword: '',
           newPassword: '',
@@ -93,7 +98,7 @@ export function Profile() {
         setLoading(false)
       }
     },
-    [passwordData, changePassword]
+    [passwordData, changePassword, navigate]
   )
 
   return (

@@ -5,6 +5,7 @@ import { authenticatedRequest } from '../api'
 import { getApproximateDeviceLocation } from '../utils/location'
 import '../styles/MedicinesList.css'
 import '../styles/DonationMarketplace.css'
+import '../styles/Organization.css'
 
 export function DonationMarketplace() {
   const [params, setParams] = useSearchParams()
@@ -115,8 +116,10 @@ export function DonationMarketplace() {
             <Link className="btn-add-medicine" to="/donations/new">Create donation listing</Link>
           </div>
         </header>
-        <p className="donation-notice">Listings are not proof of medical suitability or legal donation eligibility.
-          Professional safety review is still required. Publishing does not deduct or reserve inventory.</p>
+        <p className="donation-notice">Browse donations shows published listings with available units that pass current
+          safety checks. Inventory items are not visible to others until listed. Listings under review, expired,
+          unavailable, or fully reserved are hidden from browse. Listings are not proof of medical suitability or
+          legal donation eligibility; professional safety review is still required.</p>
         <div className="donation-toolbar">
           <div className="donation-tabs" aria-label="Listing scope">
             <button type="button" aria-pressed={!mine} onClick={() => scope(false)}>Browse donations</button>
@@ -184,9 +187,10 @@ export function DonationMarketplace() {
           <div className="error" role="alert">{error}</div>
         ) : listings.length === 0 ? (
           <div className="empty-state"><h2>No matching listings</h2>
-            <p>{mine ? 'Create a listing from eligible inventory, or clear your filters.' : 'Try different filters or check back for new donations.'}</p>
+            <p>{mine ? 'Create a listing from eligible inventory, or clear your filters.'
+              : 'Try clearing filters or browsing without a location. Only published listings with available units and current safety clearance appear here.'}</p>
             <button type="button" className="btn-small edit"
-              onClick={() => setParams(mine ? { mine: 'true' } : {})}>Clear filters</button>
+              onClick={() => scope(mine)}>Clear filters</button>
           </div>
         ) : (
           <>
@@ -202,6 +206,11 @@ export function DonationMarketplace() {
                     {listing.reservedQuantity > 0 && ` | ${listing.reservedQuantity} reserved`}
                     {' '}| Expiry: {new Date(listing.medicine.expiryDate).toLocaleDateString(undefined, { timeZone: 'UTC' })}</p>
                   <p>Donor: {listing.donor.displayName}{listing.canManage ? ' (you)' : ''}</p>
+                  {listing.organization?.verified && <p>
+                    <span className="organization-verified-badge">Verified organization</span>
+                    {' '}{listing.organization.name} · {listing.organization.type}
+                    {' '}<Link to={`/trust/organizations/${listing.organization._id}`}>Trust profile</Link>
+                  </p>}
                   {listing.distanceApproximate && <p>{listing.distanceKm === 0 ? 'Same approximate area' : `About ${listing.distanceKm} km away`}</p>}
                   <p className="donation-description">{listing.description || 'No description provided.'}</p>
                   {listing.reasons.length > 0 && <p>{listing.reasons.join(' ')}</p>}

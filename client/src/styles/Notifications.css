@@ -1,0 +1,142 @@
+.notification-page {
+  max-width: 1200px;
+}
+
+.notification-preferences {
+  margin: 20px 0;
+  padding: 20px;
+  border: 1px solid #dce5ed;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.notification-section-heading h2 {
+  margin: 0 0 6px;
+}
+
+.notification-section-heading p,
+.notification-email-note {
+  color: #5d6b78;
+  margin: 6px 0;
+}
+
+.notification-preference-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin: 16px 0;
+}
+
+.notification-preference-list label,
+.notification-toolbar label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.notification-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+  margin: 20px 0 12px;
+}
+
+.notification-toolbar label {
+  flex-direction: column;
+  align-items: flex-start;
+  font-weight: 600;
+}
+
+.notification-toolbar select {
+  min-width: 150px;
+  padding: 9px 10px;
+  border: 1px solid #b9c6d2;
+  border-radius: 6px;
+  background: white;
+  color: #243746;
+}
+
+.notification-toolbar button,
+.notification-card button {
+  padding: 9px 13px;
+  border: 0;
+  border-radius: 6px;
+  background: #1e6a58;
+  color: #fff;
+  cursor: pointer;
+}
+
+.notification-toolbar button:disabled,
+.notification-card button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.notification-count {
+  color: #536271;
+}
+
+.notification-card {
+  margin: 14px 0;
+  padding: 18px 20px;
+  border: 1px solid #c9d9e7;
+  border-left: 4px solid #246f9b;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.notification-card.is-read {
+  border-left-color: #9aa8b4;
+  background: #f8fafb;
+}
+
+.notification-card-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.notification-category {
+  color: #1e6a58;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.notification-card h2 {
+  margin: 4px 0 8px;
+  font-size: 1.15rem;
+}
+
+.notification-state {
+  color: #5d6b78;
+  white-space: nowrap;
+}
+
+.notification-state.unread {
+  color: #145f8a;
+  font-weight: 700;
+}
+
+.notification-date {
+  color: #657483;
+  font-size: 0.9rem;
+}
+
+.notification-pagination {
+  margin: 20px 0;
+}
+
+@media (max-width: 600px) {
+  .notification-preferences,
+  .notification-card {
+    padding: 14px;
+  }
+
+  .notification-card-heading {
+    flex-direction: column;
+    gap: 4px;
+  }
+}

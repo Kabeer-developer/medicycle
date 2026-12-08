@@ -20,14 +20,16 @@ const upload = multer({
     if (allowedMimes.includes(file.mimetype)) {
       cb(null, true)
     } else {
-      cb(new Error('Only image files are allowed'))
+      const error = new Error('Only image files are allowed')
+      error.status = 400
+      cb(error)
     }
   },
 })
 
 router.use(authMiddleware)
 
-router.post('/upload', upload.single('image'), async (req, res) => {
+router.post('/upload', upload.single('image'), async (req, res, next) => {
   try {
     if (!req.file) {
       return res.status(400).json({ error: 'No image file provided' })
@@ -65,11 +67,11 @@ router.post('/upload', upload.single('image'), async (req, res) => {
       warnings: scanner.warnings,
     })
   } catch (error) {
-    res.status(400).json({ error: error.message })
+    next(error)
   }
 })
 
-router.get('/history', async (req, res) => {
+router.get('/history', async (req, res, next) => {
   try {
     const scanners = await Scanner.find({ userId: req.userId })
       .sort({ createdAt: -1 })
@@ -78,11 +80,11 @@ router.get('/history', async (req, res) => {
 
     res.json(scanners)
   } catch (error) {
-    res.status(500).json({ error: error.message })
+    next(error)
   }
 })
 
-router.get('/:scannerId', async (req, res) => {
+router.get('/:scannerId', async (req, res, next) => {
   try {
     const scanner = await Scanner.findOne({
       _id: req.params.scannerId,
@@ -105,11 +107,11 @@ router.get('/:scannerId', async (req, res) => {
       warnings: scanner.warnings,
     })
   } catch (error) {
-    res.status(500).json({ error: error.message })
+    next(error)
   }
 })
 
-router.put('/:scannerId', async (req, res) => {
+router.put('/:scannerId', async (req, res, next) => {
   try {
     const { correctedData, action } = req.body
 
@@ -165,11 +167,11 @@ router.put('/:scannerId', async (req, res) => {
 
     res.status(400).json({ error: 'Invalid action' })
   } catch (error) {
-    res.status(400).json({ error: error.message })
+    next(error)
   }
 })
 
-router.delete('/:scannerId', async (req, res) => {
+router.delete('/:scannerId', async (req, res, next) => {
   try {
     const scanner = await Scanner.findOne({
       _id: req.params.scannerId,
@@ -188,7 +190,7 @@ router.delete('/:scannerId', async (req, res) => {
 
     res.json({ message: 'Scan deleted', scannerId: req.params.scannerId })
   } catch (error) {
-    res.status(400).json({ error: error.message })
+    next(error)
   }
 })
 

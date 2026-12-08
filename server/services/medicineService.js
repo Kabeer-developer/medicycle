@@ -118,7 +118,9 @@ async function getRecentActivities(userId, limit = 5) {
 
 async function updateMedicineQuantity(medicineId, userId, quantity) {
   if (quantity < 0) {
-    throw new Error('Quantity cannot be negative')
+    const error = new Error('Quantity cannot be negative')
+    error.status = 400
+    throw error
   }
 
   const medicine = await getMedicineById(medicineId, userId)

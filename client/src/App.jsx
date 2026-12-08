@@ -1,159 +1,188 @@
-import { useEffect, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import './App.css'
-import { getHealth } from './api'
+import { Header } from './components/Header'
 import { useAuth } from './contexts/AuthContext'
 
+const features = [
+  {
+    number: '01',
+    title: 'Know what you have',
+    description: 'Keep medicine details and expiry dates organized in one private inventory.',
+  },
+  {
+    number: '02',
+    title: 'Stay ahead of expiry',
+    description: 'Get a clearer view of what needs attention so useful medicines are not forgotten.',
+  },
+  {
+    number: '03',
+    title: 'Share with care',
+    description: 'Discover donation opportunities and follow a more transparent handover process.',
+  },
+]
+
 function App() {
-  const [health, setHealth] = useState(null)
-  const [error, setError] = useState('')
-  const { user, logout } = useAuth()
-  const navigate = useNavigate()
-
-  useEffect(() => {
-    let active = true
-
-    getHealth()
-      .then((result) => {
-        if (active) setHealth(result)
-      })
-      .catch((requestError) => {
-        if (active) setError(requestError.message)
-      })
-
-    return () => {
-      active = false
-    }
-  }, [])
-
-  const apiConnected = health?.status === 'ok'
-
-  async function handleLogout() {
-    await logout()
-    navigate('/')
-  }
+  const { user } = useAuth()
 
   return (
-    <div className="app-shell">
-      <header className="topbar">
-        <a className="brand" href="/" aria-label="MediCycle AI home">
-          <span className="brand-mark" aria-hidden="true">M</span>
-          <span>MediCycle <span className="brand-accent">AI</span></span>
-        </a>
-        <div className="topbar-content">
-          <span className="topbar-label">Medicine care, made circular</span>
-          <nav className="topbar-nav">
-            {user ? (
-              <>
-                <span className="user-email">{user.email}</span>
-                <Link to="/dashboard" className="nav-link">Dashboard</Link>
-                <Link to="/profile" className="nav-link">Profile</Link>
-                <button onClick={handleLogout} className="nav-button logout-button">
-                  Logout
-                </button>
-              </>
-            ) : (
-              <>
-                <Link to="/login" className="nav-link">Login</Link>
-                <Link to="/register" className="nav-button register-button">Sign Up</Link>
-              </>
-            )}
-          </nav>
-        </div>
-      </header>
+    <div className="home-page">
+      <Header />
 
-      <main className="page-content">
-        <section className="welcome-panel" aria-labelledby="welcome-title">
-          <div className="welcome-copy">
-            <p className="eyebrow">WELCOME TO MEDICYCLE</p>
-            <h1 id="welcome-title">Make every medicine count.</h1>
-            <p className="welcome-description">
-              A thoughtful way to manage medicine inventory, keep an eye on expiry,
-              and support safe community donations.
+      <main>
+        <section className="home-hero">
+          <div className="home-hero-copy">
+            <p className="home-eyebrow"><span aria-hidden="true" /> LESS WASTE. MORE CARE.</p>
+            <h1>Good medicine deserves <span>a second chance.</span></h1>
+            <p className="home-hero-description">
+              Keep track of your medicine, stay ahead of expiry dates, and help eligible
+              unused medicines reach people who need them.
             </p>
-            {!user && (
-              <div className="welcome-actions">
-                <Link to="/register" className="btn btn-primary">
-                  Get Started
+            <div className="home-hero-actions">
+              {user ? (
+                <Link to="/dashboard" className="home-button home-button-primary">
+                  Go to your dashboard <span aria-hidden="true">→</span>
                 </Link>
-                <Link to="/login" className="btn btn-secondary">
-                  Sign In
-                </Link>
-              </div>
-            )}
-            {user && (
-              <div className="welcome-actions">
-                <Link to="/dashboard" className="btn btn-primary">
-                  Go to Dashboard
-                </Link>
-              </div>
-            )}
-          </div>
-          <div className="welcome-decoration" aria-hidden="true">
-            <span className="decoration-leaf">+</span>
-            <span className="decoration-ring" />
-          </div>
-        </section>
-
-        <section className="foundation-section" aria-labelledby="foundation-title">
-          <div className="section-heading">
-            <div>
-              <p className="eyebrow">PROJECT FOUNDATION</p>
-              <h2 id="foundation-title">Your workspace is taking shape</h2>
+              ) : (
+                <>
+                  <Link to="/register" className="home-button home-button-primary">
+                    Get started <span aria-hidden="true">→</span>
+                  </Link>
+                  <Link to="/login" className="home-button home-button-secondary">I already have an account</Link>
+                </>
+              )}
             </div>
-            <span className="environment-tag">Development environment</span>
+            <p className="home-hero-note">A more thoughtful way to manage medicine at home.</p>
           </div>
 
-          <div className="status-grid">
-            <article className="status-card">
-              <div className="status-icon frontend-icon" aria-hidden="true">01</div>
-              <div>
-                <p className="status-label">Frontend</p>
-                <h3>React + Vite</h3>
-                <span className="status-detail">Application is running</span>
+          <div className="home-visual" aria-label="Illustration of the MediCycle medicine care process">
+            <div className="home-visual-orbit home-visual-orbit-outer" />
+            <div className="home-visual-orbit home-visual-orbit-inner" />
+            <div className="home-visual-spark home-visual-spark-one" />
+            <div className="home-visual-spark home-visual-spark-two" />
+            <div className="home-pill home-pill-one"><span /></div>
+            <div className="home-pill home-pill-two"><span /></div>
+            <div className="home-pill home-pill-three"><span /></div>
+            <div className="home-cycle-card">
+              <div className="home-cycle-card-top">
+                <span className="home-cycle-icon" aria-hidden="true">✳</span>
+                <span>MEDICYCLE CARE CYCLE</span>
               </div>
-              <span className="status-indicator online" aria-label="Running" />
-            </article>
+              <div className="home-cycle-line">
+                <span className="home-cycle-step-icon" aria-hidden="true">＋</span>
+                <span><strong>Keep it organized</strong><small>Know what you have</small></span>
+              </div>
+              <div className="home-cycle-connector" />
+              <div className="home-cycle-line">
+                <span className="home-cycle-step-icon home-cycle-step-alert" aria-hidden="true">◷</span>
+                <span><strong>Check before it expires</strong><small>Make timely decisions</small></span>
+              </div>
+              <div className="home-cycle-connector" />
+              <div className="home-cycle-line">
+                <span className="home-cycle-step-icon home-cycle-step-share" aria-hidden="true">↗</span>
+                <span><strong>Pass care forward</strong><small>Share safely when eligible</small></span>
+              </div>
+            </div>
+            <div className="home-visual-caption"><span aria-hidden="true">♥</span> Better care, less waste</div>
+          </div>
+        </section>
 
-            <article className="status-card">
-              <div className="status-icon backend-icon" aria-hidden="true">02</div>
-              <div>
-                <p className="status-label">Backend API</p>
-                <h3>{error ? 'Connection issue' : apiConnected ? 'Connected' : 'Checking connection'}</h3>
-                <span className="status-detail">
-                  {error || (health ? 'Express health check passed' : 'Waiting for API response')}
-                </span>
-              </div>
-              <span
-                className={`status-indicator ${error ? 'offline' : apiConnected ? 'online' : 'pending'}`}
-                aria-label={error ? 'Connection issue' : apiConnected ? 'Connected' : 'Checking'}
-              />
-            </article>
+        <section className="home-benefits" aria-label="MediCycle principles">
+          <div><span className="home-benefit-check" aria-hidden="true">✓</span> Your inventory, organized</div>
+          <div><span className="home-benefit-check" aria-hidden="true">✓</span> Expiry awareness</div>
+          <div><span className="home-benefit-check" aria-hidden="true">✓</span> Safety-first sharing</div>
+        </section>
 
-            <article className="status-card">
-              <div className="status-icon database-icon" aria-hidden="true">03</div>
-              <div>
-                <p className="status-label">MongoDB</p>
-                <h3>{health?.database === 'connected' ? 'Connected' : 'Not connected'}</h3>
-                <span className="status-detail">
-                  {health?.database === 'connected'
-                    ? 'Database connection is ready'
-                    : 'Configure MONGODB_URI in server/.env'}
-                </span>
-              </div>
-              <span
-                className={`status-indicator ${health?.database === 'connected' ? 'online' : 'pending'}`}
-                aria-label={health?.database === 'connected' ? 'Connected' : 'Not connected'}
-              />
+        <section className="home-features" id="why-medicycle">
+          <div className="home-section-heading">
+            <p className="home-eyebrow">A LITTLE CARE GOES A LONG WAY</p>
+            <h2>Make better use of the medicine you already have.</h2>
+            <p>Simple tools to help households and communities manage medicine more thoughtfully.</p>
+          </div>
+          <div className="home-feature-grid">
+            {features.map((feature) => (
+              <article className="home-feature-card" key={feature.number}>
+                <span className="home-feature-number">{feature.number}</span>
+                <h3>{feature.title}</h3>
+                <p>{feature.description}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section className="home-how" id="how-it-works">
+          <div className="home-how-heading">
+            <p className="home-eyebrow">THOUGHTFUL FROM THE START</p>
+            <h2>Three steps toward less waste.</h2>
+          </div>
+          <div className="home-how-grid">
+            <article>
+              <span>01</span>
+              <h3>Build your inventory</h3>
+              <p>Add medicines and keep important details in one place.</p>
+            </article>
+            <article>
+              <span>02</span>
+              <h3>Review what needs attention</h3>
+              <p>Use expiry views and reminders to make informed next steps.</p>
+            </article>
+            <article>
+              <span>03</span>
+              <h3>Help care travel further</h3>
+              <p>Explore donation and handover tools for medicines that meet eligibility rules.</p>
             </article>
           </div>
         </section>
 
-        <footer className="page-footer">
-          <span>Built for safer medicine reuse.</span>
-          <span>MediCycle AI <span aria-hidden="true">·</span> Project setup</span>
-        </footer>
+        <section className="home-safety" id="safety">
+          <span className="home-safety-icon" aria-hidden="true">!</span>
+          <div>
+            <p className="home-eyebrow">SAFETY COMES FIRST</p>
+            <h2>Medicine sharing should always be responsible.</h2>
+            <p>
+              MediCycle supports organization and connection, not medical advice.
+              Never use or share expired or compromised medicine. Donation eligibility
+              depends on local rules and the platform&apos;s safety checks.
+            </p>
+          </div>
+        </section>
+
+        <section className="home-final-cta">
+          <p className="home-eyebrow">START WITH WHAT YOU HAVE</p>
+          <h2>Make every medicine count.</h2>
+          <p>Take a small step toward a more organized, less wasteful medicine routine.</p>
+          {user ? (
+            <Link to="/dashboard" className="home-button home-button-primary">
+              Open your dashboard <span aria-hidden="true">→</span>
+            </Link>
+          ) : (
+            <Link to="/register" className="home-button home-button-primary">
+              Create your free account <span aria-hidden="true">→</span>
+            </Link>
+          )}
+        </section>
       </main>
+
+      <footer className="home-footer">
+        <Link to="/" className="home-brand" aria-label="MediCycle home">
+          <span className="home-brand-mark" aria-hidden="true">M</span>
+          <span>MediCycle<span className="home-brand-accent">.</span></span>
+        </Link>
+        <p>Better care, less waste.</p>
+        <div>
+          {user ? (
+            <>
+              <Link to="/dashboard">Dashboard</Link>
+              <Link to="/profile">Profile</Link>
+            </>
+          ) : (
+            <>
+              <Link to="/login">Log in</Link>
+              <Link to="/register">Create account</Link>
+            </>
+          )}
+          <span>© {new Date().getFullYear()} MediCycle</span>
+        </div>
+      </footer>
     </div>
   )
 }

@@ -18,8 +18,9 @@ export function DonationForm() {
   const requestedMedicine = params.get('medicineId') || ''
   const navigate = useNavigate()
   const [medicines, setMedicines] = useState([])
+  const [organization, setOrganization] = useState(null)
   const [listing, setListing] = useState(null)
-  const [form, setForm] = useState({ medicineId: '', quantity: '', description: '' })
+  const [form, setForm] = useState({ medicineId: '', quantity: '', description: '', organizationId: '' })
   const [confirmed, setConfirmed] = useState(false)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
@@ -38,14 +39,21 @@ export function DonationForm() {
           if (result.status === 'Cancelled') throw new Error('Cancelled listings cannot be edited.')
           if (active) {
             setListing(result)
-            setForm({ medicineId: result.medicine._id, quantity: String(result.quantity), description: result.description })
+            setForm({
+              medicineId: result.medicine._id, quantity: String(result.quantity),
+              description: result.description, organizationId: result.organization?._id || '',
+            })
           }
         } else {
-          const inventory = await authenticatedRequest('/medicines', { signal: controller.signal })
+          const [inventory, organizationResult] = await Promise.all([
+            authenticatedRequest('/medicines', { signal: controller.signal }),
+            authenticatedRequest('/organizations/me', { signal: controller.signal }),
+          ])
           if (active) {
             setMedicines(inventory)
+            setOrganization(organizationResult.organization)
             const selected = inventory.find((medicine) => medicine._id === requestedMedicine)
-            setForm({ medicineId: selected?._id || '', quantity: '', description: '' })
+            setForm({ medicineId: selected?._id || '', quantity: '', description: '', organizationId: '' })
             if (requestedMedicine && !selected) setError('That medicine was not found in your inventory.')
           }
         }
@@ -80,6 +88,7 @@ export function DonationForm() {
     try {
       const body = { quantity, description: form.description, unusedConfirmed: confirmed }
       if (!isEdit) body.medicineId = form.medicineId
+      if (!isEdit && form.organizationId) body.organizationId = form.organizationId
       const result = await authenticatedRequest(isEdit ? `/donations/${id}` : '/donations', {
         method: isEdit ? 'PUT' : 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -116,6 +125,17 @@ export function DonationForm() {
                     {medicine.name} {medicine.strength || ''} | {canList(medicine) ? 'Eligible' : 'Not ready'} | Stock: {medicine.quantity}
                   </option>)}
                 </select>
+              </div>
+            )}
+            {!isEdit && organization?.verifiedBadge && organization.status === 'Active' && (
+              <div className="form-group">
+                <label htmlFor="donation-organization">Publish as</label>
+                <select id="donation-organization" value={form.organizationId} disabled={saving}
+                  onChange={(event) => setForm({ ...form, organizationId: event.target.value })}>
+                  <option value="">My individual account</option>
+                  <option value={organization._id}>{organization.name} (verified {organization.type})</option>
+                </select>
+                <small>Organization donations require a verified active profile and inventory linked to that organization.</small>
               </div>
             )}
             {(selected || listing) && <SafetyAssessment safety={isEdit ? listing.safety : selected.safety} />}

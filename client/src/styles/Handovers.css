@@ -1,0 +1,5 @@
+.handover-card > button { margin: 8px 10px 8px 0; }
+.handover-qr { display: grid; justify-items: start; gap: 12px; margin: 20px 0; }
+.handover-qr img { width: min(280px, 100%); padding: 8px; background: white; border: 1px solid #cbd5e1; border-radius: 8px; }
+.handover-camera { display: grid; justify-items: start; gap: 12px; margin: 20px 0; }
+.handover-camera video { width: min(480px, 100%); aspect-ratio: 4 / 3; background: #0f172a; border-radius: 8px; object-fit: cover; }

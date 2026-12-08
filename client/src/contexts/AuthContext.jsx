@@ -1,6 +1,7 @@
 /* eslint-disable react-refresh/only-export-components */
 import { createContext, useContext, useState, useCallback } from 'react'
 import { initializeAuth } from './authUtils'
+import { clearOfflineData } from '../api'
 
 const AuthContext = createContext(null)
 
@@ -58,12 +59,12 @@ export function AuthProvider({ children }) {
   }, [])
 
   const logout = useCallback(async () => {
+    clearOfflineData()
     try {
       await fetch('/api/auth/logout', {
         method: 'POST',
-        headers: {
-          Authorization: `Bearer ${authState.token}`,
-        },
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ refreshToken: authState.refreshToken }),
       })
     } catch {
       // Log out regardless of API response
@@ -78,7 +79,7 @@ export function AuthProvider({ children }) {
       token: null,
       refreshToken: null,
     })
-  }, [authState.token])
+  }, [authState.refreshToken])
 
   const refreshAccessToken = useCallback(async () => {
     try {
@@ -94,9 +95,11 @@ export function AuthProvider({ children }) {
       }
 
       localStorage.setItem('accessToken', data.accessToken)
+      localStorage.setItem('refreshToken', data.refreshToken)
       setAuthState((prev) => ({
         ...prev,
         token: data.accessToken,
+        refreshToken: data.refreshToken,
       }))
 
       return data.accessToken
@@ -145,8 +148,9 @@ export function AuthProvider({ children }) {
       throw new Error(data.error)
     }
 
+    await logout()
     return data
-  }, [authState.token])
+  }, [authState.token, logout])
 
   const contextValue = {
     user: authState.user,

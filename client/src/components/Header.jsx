@@ -1,5 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
+import '../App.css'
 
 export function Header() {
   const { user, logout } = useAuth()
@@ -11,31 +12,31 @@ export function Header() {
   }
 
   return (
-    <header className="topbar">
-      <Link to="/" className="brand" aria-label="MediCycle AI home">
-        <span className="brand-mark" aria-hidden="true">M</span>
-        <span>MediCycle <span className="brand-accent">AI</span></span>
+    <header className="home-header">
+      <Link to="/" className="home-brand" aria-label="MediCycle home">
+        <span className="home-brand-mark" aria-hidden="true">M</span>
+        <span>MediCycle<span className="home-brand-accent">.</span></span>
       </Link>
-      <div className="topbar-content">
-        <span className="topbar-label">Medicine care, made circular</span>
-        <nav className="topbar-nav">
+      <nav className="home-nav" aria-label="Main navigation">
+        <a href="/#why-medicycle">Why MediCycle</a>
+        <a href="/#how-it-works">How it works</a>
+        <div className="home-account-nav">
           {user ? (
             <>
-              <span className="user-email">{user.email}</span>
-              <Link to="/dashboard" className="nav-link">Dashboard</Link>
-              <Link to="/profile" className="nav-link">Profile</Link>
-              <button onClick={handleLogout} className="nav-button logout-button">
-                Logout
+              <Link to="/dashboard" className="home-nav-dashboard">Dashboard</Link>
+              <Link to="/profile" className="home-nav-profile">Profile</Link>
+              <button type="button" onClick={handleLogout} className="home-nav-signup">
+                Log out
               </button>
             </>
           ) : (
             <>
-              <Link to="/login" className="nav-link">Login</Link>
-              <Link to="/register" className="nav-button register-button">Sign Up</Link>
+              <Link to="/login" className="home-nav-login">Log in</Link>
+              <Link to="/register" className="home-nav-signup">Create account</Link>
             </>
           )}
-        </nav>
-      </div>
+        </div>
+      </nav>
     </header>
   )
 }

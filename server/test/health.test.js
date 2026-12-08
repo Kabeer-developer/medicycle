@@ -22,6 +22,7 @@ test('health endpoint reports API status and database connection state', async (
   const body = await response.json()
 
   assert.equal(response.status, 200)
+  assert.match(response.headers.get('x-request-id'), /^[0-9a-f-]{36}$/i)
   assert.equal(body.status, 'ok')
   assert.equal(body.service, 'medicycle-api')
   assert.ok(['connected', 'disconnected'].includes(body.database))

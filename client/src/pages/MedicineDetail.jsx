@@ -35,17 +35,8 @@ export function MedicineDetail() {
     if (!window.confirm('Are you sure you want to delete this medicine?')) return
 
     try {
-      const token = localStorage.getItem('accessToken')
-      const res = await fetch(`/api/medicines/${id}`, {
-        method: 'DELETE',
-        headers: { Authorization: `Bearer ${token}` },
-      })
-
-      if (res.ok) {
-        navigate('/medicines')
-      } else {
-        setError('Failed to delete medicine')
-      }
+      await authenticatedRequest(`/medicines/${id}`, { method: 'DELETE' })
+      navigate('/medicines')
     } catch (err) {
       setError(err.message)
     }

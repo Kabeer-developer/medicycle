@@ -256,6 +256,13 @@ test('marketplace HTTP routes require auth and enforce owner-only edits and vali
   assert.equal(response.status, 201)
   assert.equal(response.headers.get('cache-control'), 'no-store')
   const listing = await response.json()
+  const browseResponse = await fetch(`${url}?form=Tablet`, { headers: headersFor(recipient._id) })
+  assert.equal(browseResponse.status, 200)
+  const listings = await browseResponse.json()
+  assert.equal(listings.length, 1)
+  assert.equal(listings[0]._id, listing._id)
+  assert.equal(listings[0].medicine.form, 'Tablet')
+  assert.equal(listings[0].canManage, false)
   assert.equal((await fetch(`${url}/${listing._id}`, {
     method: 'PUT', headers: headersFor(recipient._id), body: JSON.stringify({ quantity: 2 }),
   })).status, 404)
