@@ -50,6 +50,7 @@ export function InventoryInsights() {
       <main className="medicines-main insights-page">
         <header className="medicines-header">
           <div>
+            <p className="insights-eyebrow">YOUR INVENTORY</p>
             <h1>AI Inventory Insights</h1>
             <p>Understand expiry risks and prioritize inventory reviews.</p>
           </div>
@@ -127,7 +128,13 @@ export function InventoryInsights() {
                     <option value="low">Low</option>
                   </select>
                 </div>
-                {recommendations.length === 0 ? <p>No medicines match these filters.</p> : (
+                {recommendations.length === 0 ? (
+                  <div className="insights-empty">
+                    <p>{filters.search || filters.priority ? 'No medicines match these filters.' : 'No priority reviews right now.'}</p>
+                    {(filters.search || filters.priority) && <button type="button" className="btn-small edit"
+                      onClick={() => setFilters({ search: '', priority: '' })}>Clear filters</button>}
+                  </div>
+                ) : (
                   <div className="insights-list">
                     {recommendations.map((item) => (
                       <article key={item.medicineId} className={`insight-card priority-${item.priority}`}>

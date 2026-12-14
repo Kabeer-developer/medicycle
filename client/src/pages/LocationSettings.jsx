@@ -14,6 +14,7 @@ export function LocationSettings() {
   const [busy, setBusy] = useState(false)
   const [locating, setLocating] = useState(false)
   const [error, setError] = useState('')
+  const [loadError, setLoadError] = useState('')
   const [notice, setNotice] = useState('')
   const [refresh, setRefresh] = useState(0)
   const mounted = useRef(false)
@@ -27,6 +28,8 @@ export function LocationSettings() {
     async function load() {
       setLoading(true)
       setError('')
+      setLoadError('')
+      setNotice('')
       try {
         const { location } = await authenticatedRequest('/location', { signal: controller.signal })
         if (active) {
@@ -38,7 +41,7 @@ export function LocationSettings() {
           })
         }
       } catch (err) {
-        if (active && err.name !== 'AbortError') setError(err.message)
+        if (active && err.name !== 'AbortError') setLoadError(err.message)
       } finally { if (active) setLoading(false) }
     }
     load()
@@ -127,9 +130,12 @@ export function LocationSettings() {
   }
 
   return (
-    <div className="dashboard-layout"><Sidebar /><main className="medicines-main donation-page">
-      <h1>Location &amp; Privacy</h1>
-      <Link to="/donations">Find nearby donations</Link>
+    <div className="dashboard-layout"><Sidebar /><main className="medicines-main donation-page workflow-page location-page">
+      <header className="medicines-header">
+        <div><p className="workflow-eyebrow">YOUR ACCOUNT</p><h1>Location &amp; Privacy</h1>
+          <p>Manage your approximate area and sharing preferences.</p></div>
+        <Link className="btn-small edit" to="/donations">Find nearby donations</Link>
+      </header>
       <p className="donation-notice">Location is optional. Coordinates are rounded to two decimal degrees
         before being sent and stored (about 1.1 km north/south, varying east/west).
         Other users receive only rounded approximate distances, never your coordinates or address.
@@ -137,9 +143,11 @@ export function LocationSettings() {
         Browser permission only allows capture; it does not save or share an area.
         Changing browser permissions does not delete a previously saved area or disable existing sharing.</p>
       {error && <p role="alert" className="error">{error}</p>}
+      {loadError && <p role="alert" className="error">Unable to load current location settings: {loadError}.
+        Refresh to check your saved area and sharing status.</p>}
       {notice && <p role="status" className="donation-notice">{notice}</p>}
-      <button type="button" disabled={busy || locating || loading} onClick={() => setRefresh((value) => value + 1)}>Refresh saved area</button>
-      {loading ? <p role="status">Loading location settings...</p> : (
+      <button type="button" className="location-refresh" disabled={busy || locating || loading} onClick={() => setRefresh((value) => value + 1)}>Refresh saved area</button>
+      {loading ? <p role="status">Loading location settings...</p> : !loadError && (
         <section className="donation-detail">
           <h2>{saved ? 'Your saved approximate area' : 'No area saved'}</h2>
           {saved && <p>Latitude {saved.latitude.toFixed(2)}, longitude {saved.longitude.toFixed(2)}.
@@ -167,7 +175,7 @@ export function LocationSettings() {
           </form>
           {saved && <div className="donation-actions">
             {saved.sharingEnabled && <button type="button" disabled={busy || locating} onClick={stopSharing}>Stop sharing now</button>}
-            <button type="button" className="btn-small delete" disabled={busy || locating} onClick={remove}>Delete saved area</button>
+            <button type="button" className="workflow-danger" disabled={busy || locating} onClick={remove}>Delete saved area</button>
           </div>}
         </section>
       )}

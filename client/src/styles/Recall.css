@@ -1,0 +1,20 @@
+.recall-page .donation-notice { border-left-color: #bf8731; background: #fff7e8; color: #6d4a19; }
+.recall-page .recall-back { display: inline-block; margin-bottom: 20px; color: #22623f; font-size: 13px; font-weight: 650; }
+.recall-page .recall-card-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
+.recall-page .recall-notice-card h2 a { color: #1b4634; }
+.recall-page :is(.recall-status, .recall-read) { flex-shrink: 0; padding: 5px 10px; border-radius: 20px; background: #edf1ed; color: #465e4d; font-size: 12px; font-weight: 700; }
+.recall-page .recall-status.active { background: #fbeae7; color: #963e36; }
+.recall-page .recall-status.resolved { background: #e4f2e6; color: #245c3b; }
+.recall-page .recall-read.unread { background: #fff0d9; color: #81500a; }
+.recall-page .recall-alert { border-left: 4px solid #9aab9e; }
+.recall-page .recall-match-affected { border-left-color: #bb5148; }
+.recall-page .recall-match-potential, .recall-page .recall-match-updated { border-left-color: #bf8731; }
+.recall-page .recall-control { padding: 10px 14px; border: 0; border-radius: 7px; background: #e6f2e9; color: #20583c; cursor: pointer; font: inherit; font-size: 13px; font-weight: 650; }
+.recall-page .recall-control:hover:not(:disabled) { background: #d7eadb; }
+.recall-page .donation-toolbar label { display: flex; align-items: center; gap: 8px; }
+.recall-page input[type='checkbox'] { accent-color: var(--mc-brand); }
+.recall-page .safety-review-form :is(input:not([type='checkbox']), select, textarea) { box-sizing: border-box; max-width: 100%; border-color: #dce6dc; background: #fbfcfa; }
+.recall-page .safety-review-form label:not(.donation-confirm) { color: #375849; font-size: 14px; font-weight: 650; }
+.recall-page .recall-empty { margin: 20px 0; }
+.recall-page .recall-empty p { color: #5b7363; }
+@media (max-width: 480px) { .recall-page .recall-card-heading { flex-wrap: wrap; } }

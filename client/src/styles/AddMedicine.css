@@ -222,7 +222,28 @@
     margin-left: 60px;
     padding: 12px;
   }
+}
 
+  .add-medicine-main:not(.donation-page) { min-width: 0; padding: 48px clamp(24px, 4vw, 64px); background: var(--mc-canvas); color: var(--mc-ink); }
+  .add-medicine-main:not(.donation-page) .form-header,
+  .add-medicine-main:not(.donation-page) .form-container { max-width: 960px; margin-right: auto; margin-left: auto; }
+  .add-medicine-main:not(.donation-page) .form-header h1 { color: #153b2e; font-size: clamp(29px, 3vw, 40px); letter-spacing: -.045em; }
+  .add-medicine-main:not(.donation-page) .form-container { border: 1px solid var(--mc-border); border-radius: 14px; box-shadow: 0 4px 20px rgba(34, 69, 49, .035); }
+  .add-medicine-main:not(.donation-page) .medicine-form { padding: clamp(20px, 3vw, 32px); }
+  .add-medicine-main:not(.donation-page) .form-section legend { border-color: #edf1eb; color: #1c4735; }
+  .add-medicine-main:not(.donation-page) .form-group label { color: #375849; font-size: 13px; }
+  .add-medicine-main:not(.donation-page) .form-group :is(input:not([type='checkbox']), select, textarea) { min-width: 0; border-color: #dce6dc; background: #fbfcfa; }
+  .add-medicine-main:not(.donation-page) .form-group :is(input, select, textarea):focus { border-color: #4a8d69; box-shadow: 0 0 0 3px #dceee0; }
+  .add-medicine-main:not(.donation-page) .form-actions { border-color: #edf1eb; }
+  .add-medicine-main:not(.donation-page) .btn-submit { background: var(--mc-brand); }
+  .add-medicine-main:not(.donation-page) .btn-submit:hover:not(:disabled) { background: var(--mc-brand-hover); box-shadow: none; }
+  .add-medicine-main:not(.donation-page) .btn-cancel { background: #edf4ec; color: #2e5944; }
+  .add-medicine-main:not(.donation-page) :is(button, input, select, textarea):focus-visible { outline: 3px solid #4d9c75; outline-offset: 3px; }
+  @media (max-width: 1024px) { .add-medicine-main:not(.donation-page) { padding: 32px 24px; } }
+  @media (max-width: 768px) { .add-medicine-main:not(.donation-page) { padding: 26px 18px; } }
+  @media (max-width: 480px) { .add-medicine-main:not(.donation-page) { padding: 22px 14px; } }
+
+@media (max-width: 480px) {
   .form-header h1 {
     font-size: 20px;
   }

@@ -5,11 +5,12 @@ import { Sidebar } from '../components/Sidebar'
 import '../styles/Profile.css'
 
 export function Profile() {
-  const [formData, setFormData] = useState({
-    firstName: '',
-    lastName: '',
-    phone: '',
-  })
+  const { user, updateProfile, changePassword } = useAuth()
+  const [formData, setFormData] = useState(() => ({
+    firstName: user?.firstName || '',
+    lastName: user?.lastName || '',
+    phone: user?.phone || '',
+  }))
   const [passwordData, setPasswordData] = useState({
     oldPassword: '',
     newPassword: '',
@@ -17,17 +18,8 @@ export function Profile() {
   })
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
-  const [loading, setLoading] = useState(false)
-  const { user, updateProfile, changePassword } = useAuth()
+  const [loading, setLoading] = useState('')
   const navigate = useNavigate()
-
-  if (user && formData.firstName === '' && formData.lastName === '' && formData.phone === '') {
-    setFormData({
-      firstName: user.firstName || '',
-      lastName: user.lastName || '',
-      phone: user.phone || '',
-    })
-  }
 
   function handleProfileChange(e) {
     const { name, value } = e.target
@@ -50,7 +42,7 @@ export function Profile() {
       e.preventDefault()
       setError('')
       setSuccess('')
-      setLoading(true)
+      setLoading('profile')
 
       try {
         await updateProfile(formData.firstName, formData.lastName, formData.phone)
@@ -58,7 +50,7 @@ export function Profile() {
       } catch (err) {
         setError(err.message)
       } finally {
-        setLoading(false)
+        setLoading('')
       }
     },
     [formData, updateProfile]
@@ -80,7 +72,7 @@ export function Profile() {
         return
       }
 
-      setLoading(true)
+      setLoading('password')
       try {
         await changePassword(passwordData.oldPassword, passwordData.newPassword)
         navigate('/login', {
@@ -95,7 +87,7 @@ export function Profile() {
       } catch (err) {
         setError(err.message)
       } finally {
-        setLoading(false)
+        setLoading('')
       }
     },
     [passwordData, changePassword, navigate]
@@ -107,17 +99,18 @@ export function Profile() {
       <main className="profile-main">
         <div className="profile-header">
           <div>
+            <p className="profile-eyebrow">YOUR ACCOUNT</p>
             <h1>Profile Settings</h1>
             <p className="profile-subtitle">{user?.email}</p>
           </div>
         </div>
 
         {error && (
-          <div className="alert alert-error">{error}</div>
+          <div className="alert alert-error" role="alert">{error}</div>
         )}
 
         {success && (
-          <div className="alert alert-success">{success}</div>
+          <div className="alert alert-success" role="status">{success}</div>
         )}
 
         <div className="profile-content">
@@ -131,6 +124,7 @@ export function Profile() {
                     id="firstName"
                     name="firstName"
                     type="text"
+                    autoComplete="given-name"
                     value={formData.firstName}
                     onChange={handleProfileChange}
                   />
@@ -142,6 +136,7 @@ export function Profile() {
                     id="lastName"
                     name="lastName"
                     type="text"
+                    autoComplete="family-name"
                     value={formData.lastName}
                     onChange={handleProfileChange}
                   />
@@ -155,6 +150,7 @@ export function Profile() {
                     id="phone"
                     name="phone"
                     type="tel"
+                    autoComplete="tel"
                     value={formData.phone}
                     onChange={handleProfileChange}
                   />
@@ -163,10 +159,10 @@ export function Profile() {
 
               <button
                 type="submit"
-                disabled={loading}
+                disabled={Boolean(loading)}
                 className="btn-primary"
               >
-                {loading ? 'Saving...' : 'Save Changes'}
+                {loading === 'profile' ? 'Saving...' : 'Save Changes'}
               </button>
             </form>
           </section>
@@ -181,6 +177,7 @@ export function Profile() {
                     id="oldPassword"
                     name="oldPassword"
                     type="password"
+                    autoComplete="current-password"
                     value={passwordData.oldPassword}
                     onChange={handlePasswordChange}
                   />
@@ -194,6 +191,7 @@ export function Profile() {
                     id="newPassword"
                     name="newPassword"
                     type="password"
+                    autoComplete="new-password"
                     value={passwordData.newPassword}
                     onChange={handlePasswordChange}
                   />
@@ -205,6 +203,7 @@ export function Profile() {
                     id="confirmPassword"
                     name="confirmPassword"
                     type="password"
+                    autoComplete="new-password"
                     value={passwordData.confirmPassword}
                     onChange={handlePasswordChange}
                   />
@@ -213,10 +212,10 @@ export function Profile() {
 
               <button
                 type="submit"
-                disabled={loading}
+                disabled={Boolean(loading)}
                 className="btn-primary"
               >
-                {loading ? 'Updating...' : 'Change Password'}
+                {loading === 'password' ? 'Updating...' : 'Change Password'}
               </button>
             </form>
           </section>

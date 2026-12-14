@@ -34,3 +34,37 @@
 .trust-review-form select, .trust-review-form textarea { min-width: 220px; max-width: 100%; padding: 8px 10px; border: 1px solid #b9c6d2; border-radius: 6px; font: inherit; }
 .trust-review-form fieldset { display: flex; flex-wrap: wrap; gap: 12px; border: 1px solid #d5e0e9; border-radius: 6px; }
 .trust-review-form fieldset label { display: flex; align-items: center; gap: 6px; font-weight: 400; }
+
+.trust-page .medicines-header { gap: 18px; align-items: flex-start; }
+.trust-page .medicines-header p:not(.trust-eyebrow) { margin: 8px 0 0; color: #647d6c; }
+.trust-page .trust-eyebrow { margin: 0 0 8px; color: #738b7a; font-size: .72rem; font-weight: 700; letter-spacing: .12em; }
+.trust-page .trust-header-link, .trust-page button { display: inline-flex; min-height: 40px; align-items: center; justify-content: center; box-sizing: border-box; padding: 9px 16px; border: 1px solid #d5e5d8; border-radius: 9px; background: #e8f4eb; color: #20583c; font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; }
+.trust-page .trust-header-link:hover, .trust-page button:hover:not(:disabled) { background: #dcefe1; }
+.trust-page button:disabled { opacity: .55; cursor: not-allowed; }
+.trust-page button.trust-danger { border-color: #efcfca; background: #fff3f1; color: #973b32; }
+.trust-page .trust-panel { min-width: 0; border-color: var(--mc-border); box-shadow: 0 4px 20px #22453109; overflow-wrap: anywhere; }
+.trust-page .trust-panel h2, .trust-page .trust-panel h3 { color: #1d513b; }
+.trust-page .trust-panel a:not(.trust-header-link) { color: #286c49; font-weight: 650; }
+.trust-page .trust-notice { padding: 12px 14px; border-left: 3px solid #8dbfa0; border-radius: 4px; background: #f0f8f1; color: #496b55; }
+.trust-page .trust-metrics { grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); }
+.trust-page .trust-metrics > div { background: #f1f8f1; }
+.trust-page .trust-metrics strong { color: var(--mc-brand); }
+.trust-page .trust-metrics span, .trust-page .trust-badges p { color: #647d6c; }
+.trust-page .trust-badges { grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); }
+.trust-page .trust-badges li { min-width: 0; border-color: var(--mc-border); }
+.trust-page .trust-badges li.earned { border-color: #a9d2b3; background: #f0f8f1; }
+.trust-page .trust-review { border-color: #e7eee6; }
+.trust-page .trust-review header time { color: #647d6c; }
+.trust-page .trust-admin-filters { padding: 15px; border: 1px solid var(--mc-border); border-radius: 12px; background: #fff; }
+.trust-page .trust-admin-filters label, .trust-page .trust-reason { color: #355747; font-weight: 650; }
+.trust-page .trust-admin-filters select, .trust-page .trust-reason textarea { box-sizing: border-box; min-width: 0; max-width: 100%; border-color: #d5e5d8; border-radius: 8px; background: #fbfcfa; color: #274938; }
+.trust-page .trust-reason { min-width: 0; grid-template-columns: minmax(0, 1fr); }
+.trust-page .donation-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 16px 0; }
+.trust-page .trust-pagination { justify-content: flex-end; color: #526e5c; }
+.trust-page .error { padding: 12px 15px; border: 1px solid #eccdc8; border-radius: 9px; background: #fff3f1; color: #973b32; }
+.trust-page .trust-load-error button { margin-bottom: 12px; }
+.trust-page :is(a, button, select, textarea, summary):focus-visible { outline: 3px solid #4d9c75; outline-offset: 3px; }
+@media (max-width: 720px) {
+  .trust-page .medicines-header { flex-direction: column; }
+  .trust-page .trust-panel { padding: 16px; }
+}

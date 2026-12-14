@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useMatch } from 'react-router-dom'
 import { Sidebar } from '../components/Sidebar'
 import { authenticatedRequest } from '../api'
 import { useAuth } from '../contexts/AuthContext'
@@ -19,12 +19,13 @@ function ReviewCard({ review }) {
 }
 
 export function TrustProfile() {
-  const { type, id } = useParams()
+  const { type, id } = useMatch('/trust/:type/:id')?.params || {}
   const { user } = useAuth()
   const [ownPage, setOwnPage] = useState(1)
   const [profile, setProfile] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [refresh, setRefresh] = useState(0)
   const isOrganization = type === 'organizations'
   const ownProfile = !isOrganization && user?.id === id
 
@@ -47,17 +48,18 @@ export function TrustProfile() {
     }
     load()
     return () => { active = false; controller.abort() }
-  }, [type, id, ownPage])
+  }, [type, id, ownPage, refresh])
 
   return (
     <div className="dashboard-layout">
       <Sidebar />
       <main className="medicines-main trust-page">
         <header className="medicines-header">
-          <div><h1>Trust profile</h1><p>Recorded activity and moderated transaction reviews.</p></div>
-          <Link to="/profile">Account settings</Link>
+          <div><p className="trust-eyebrow">COMMUNITY</p><h1>Trust profile</h1><p>Recorded activity and moderated transaction reviews.</p></div>
+          <Link className="trust-header-link" to="/profile">Account settings</Link>
         </header>
-        {error && <p className="error" role="alert">{error}</p>}
+        {error && <div className="trust-load-error"><p className="error" role="alert">Unable to load trust profile: {error}</p>
+          <button type="button" onClick={() => setRefresh((value) => value + 1)}>Retry</button></div>}
         {loading ? <p role="status">Loading trust profile...</p> : profile && <>
           <section className="trust-panel">
             <header className="trust-admin-review-heading">
@@ -113,9 +115,10 @@ export function TrustProfile() {
                 {review.moderationReason && <p>Moderator note: {review.moderationReason}</p>}
               </article>
             )) : <p>You have not submitted any reviews.</p>}
-            {profile.ownReviews.total > profile.ownReviews.pageSize && <div className="donation-actions">
+            {profile.ownReviews.total > profile.ownReviews.pageSize && <div className="donation-actions trust-pagination" aria-label="Your review history pages">
               <button type="button" disabled={profile.ownReviews.page === 1}
                 onClick={() => setOwnPage((page) => page - 1)}>Previous</button>
+              <span>Page {profile.ownReviews.page}</span>
               <button type="button" disabled={profile.ownReviews.page * profile.ownReviews.pageSize >= profile.ownReviews.total}
                 onClick={() => setOwnPage((page) => page + 1)}>Next</button>
             </div>}

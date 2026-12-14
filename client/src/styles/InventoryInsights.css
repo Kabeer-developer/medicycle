@@ -39,3 +39,30 @@
   .insight-card { padding: 16px; }
   .insight-card-heading { flex-direction: column; align-items: flex-start; }
 }
+
+.insights-page { min-width: 0; background: var(--mc-canvas); color: var(--mc-ink); }
+.insights-page .medicines-header h1 { color: #153b2e; letter-spacing: -.04em; }
+.insights-page .medicines-header p:not(.insights-eyebrow) { color: #5b7363; }
+.insights-page .insights-eyebrow { margin: 0 0 10px; color: #50765e; font-size: 10px; font-weight: 750; letter-spacing: .14em; }
+.insights-page :is(.insights-privacy, .insights-note) { color: #526e5a; font-size: 13px; }
+.insights-page .insights-privacy { padding: 16px 18px; border: 1px solid #dfeadd; border-radius: 10px; background: #edf5e9; }
+.insights-page .insights-source { border-color: #cce2cf; border-left-color: #559c70; background: #f0f8ef; color: #285d3b; }
+.insights-page .insights-fallback { border-color: #e8d39e; border-left-color: #bb852c; background: #fff8e9; color: #78530e; }
+.insights-page :is(h2, h3, h4) { color: #1b4634; }
+.insights-page .expiry-summary-card, .insights-page .insight-card, .insights-page .empty-state, .insights-page .insights-empty { border: 1px solid var(--mc-border); border-radius: 12px; background: #fff; box-shadow: 0 4px 20px rgba(34, 69, 49, .035); }
+.insights-page .expiry-summary-card { border-top: 4px solid #a9cab0; color: #375849; }
+.insights-page .expiry-summary-card strong { color: #173d30; }
+.insights-page .insight-card { border-left: 5px solid #82a68b; }
+.insights-page .priority-critical { border-left-color: #b91c1c; }
+.insights-page .priority-high { border-left-color: #c2410c; }
+.insights-page .priority-medium { border-left-color: #a16207; }
+.insights-page .insight-card a:not(.btn-small) { color: #22623f; }
+.insights-page .insight-priority { padding: 4px 10px; border-radius: 20px; background: #eff5ec; color: #375b41; font-size: 12px; white-space: nowrap; }
+.insights-page .priority-critical .insight-priority { background: #fbeae7; color: #963e36; }
+.insights-page .priority-high .insight-priority, .insights-page .priority-medium .insight-priority { background: #fff2dd; color: #80510b; }
+.insights-page .insights-empty { padding: 20px; }
+.insights-page .medicines-filters { flex-wrap: wrap; }
+.insights-page .btn-add-medicine { background: var(--mc-brand); color: #fff; font: inherit; font-weight: 650; }
+.insights-page .btn-add-medicine:hover:not(:disabled) { background: var(--mc-brand-hover); }
+.insights-page .btn-small.edit { background: #e6f2e9; color: #20583c; }
+.insights-page :is(a, button, input, select):focus-visible { outline: 3px solid #4d9c75; outline-offset: 3px; }

@@ -289,12 +289,40 @@
   }
 }
 
+@media (max-width: 480px) {
+  .detail-main { margin-left: 60px; }
+}
+
 @media (max-width: 768px) {
   .detail-main {
-    margin-left: 60px;
     padding: 1rem;
   }
+}
 
+  .detail-main { min-width: 0; padding: 48px clamp(24px, 4vw, 64px); background: var(--mc-canvas); color: var(--mc-ink); }
+  .detail-main .detail-header h1 { color: #153b2e; letter-spacing: -.04em; }
+  .detail-main .generic-name { color: #73877a; font-style: normal; }
+  .detail-main :is(.btn-back, .btn-action) { border-radius: 8px; background: #e9f2e9; color: #285d40; }
+  .detail-main :is(.btn-back, .btn-action):hover { background: #dcebdd; }
+  .detail-main .btn-action.delete { background: #faeae7; color: #a83932; }
+  .detail-main .image-placeholder { flex-direction: column; gap: 10px; border: 1px solid var(--mc-border); background: #edf4ec; color: #789480; font-size: 13px; }
+  .detail-main .status-card { border: 1px solid #d5e7d8; background: #eaf5e9; color: #204e35; box-shadow: none; }
+  .detail-main .expiry-date, .detail-main .expiry-days.available { color: #245c3e; }
+  .detail-main .expiry-days.expiring { color: #845a12; }
+  .detail-main .expiry-days.expired { color: #a83932; }
+  .detail-main .status-badge.available { color: #25643c; border-color: #88bd94; background: #d7eddb; }
+  .detail-main .status-badge.expiring { color: #845a12; border-color: #e2c47d; background: #fff3d4; }
+  .detail-main .status-badge.expired { color: #a83932; border-color: #e1aaa4; background: #fae3df; }
+  .detail-main .info-grid, .detail-main .notes-section { border: 1px solid var(--mc-border); background: #fff; box-shadow: 0 4px 20px rgba(34, 69, 49, .035); }
+  .detail-main :is(.btn-primary, .btn-secondary) { border-radius: 8px; }
+  .detail-main .btn-primary { background: var(--mc-brand); color: #fff; }
+  .detail-main .btn-secondary { background: #e6f2e9; color: #245c3e; }
+  .detail-main :is(a, button):focus-visible { outline: 3px solid #4d9c75; outline-offset: 3px; }
+  @media (max-width: 1024px) { .detail-main { padding: 32px 24px; } }
+  @media (max-width: 768px) { .detail-main { padding: 26px 18px; } }
+  @media (max-width: 480px) { .detail-main { padding: 22px 14px; } }
+
+@media (max-width: 768px) {
   .detail-header h1 {
     font-size: 1.5rem;
   }

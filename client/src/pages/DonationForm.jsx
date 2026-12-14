@@ -25,6 +25,8 @@ export function DonationForm() {
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
+  const [loadError, setLoadError] = useState('')
+  const [refresh, setRefresh] = useState(0)
 
   useEffect(() => {
     let active = true
@@ -32,6 +34,7 @@ export function DonationForm() {
     async function load() {
       setLoading(true)
       setError('')
+      setLoadError('')
       try {
         if (isEdit) {
           const result = await authenticatedRequest(`/donations/${id}`, { signal: controller.signal })
@@ -58,14 +61,14 @@ export function DonationForm() {
           }
         }
       } catch (err) {
-        if (active && err.name !== 'AbortError') setError(err.message)
+        if (active && err.name !== 'AbortError') setLoadError(err.message)
       } finally {
         if (active) setLoading(false)
       }
     }
     load()
     return () => { active = false; controller.abort() }
-  }, [id, isEdit, requestedMedicine])
+  }, [id, isEdit, requestedMedicine, refresh])
 
   const selected = medicines.find((medicine) => medicine._id === form.medicineId)
   const maximum = isEdit ? Math.floor(listing?.inventoryQuantity || 0) : Math.floor(selected?.quantity || 0)
@@ -80,8 +83,8 @@ export function DonationForm() {
       return
     }
     const quantity = Number(form.quantity)
-    if (!confirmed || !Number.isSafeInteger(quantity) || quantity <= 0 || quantity > maximum) {
-      setError('Confirm the pack is unused and enter a whole-number quantity within your inventory stock.')
+    if (!confirmed || !Number.isSafeInteger(quantity) || quantity < Math.max(1, reservedMinimum) || quantity > maximum) {
+      setError('Confirm the pack is unused and enter a whole-number quantity within your inventory stock and not below the reserved quantity.')
       return
     }
     setSaving(true)
@@ -105,21 +108,29 @@ export function DonationForm() {
   return (
     <div className="dashboard-layout">
       <Sidebar />
-      <main className="add-medicine-main donation-page">
-        <div className="form-header"><h1>{isEdit ? 'Edit donation listing' : 'Create donation listing'}</h1></div>
-        <Link to="/donations?mine=true">Back to my listings</Link>
+      <main className="add-medicine-main donation-page workflow-page listing-form-page">
+        <Link className="listing-back" to="/donations?mine=true">Back to my listings</Link>
+        <div className="form-header"><p className="workflow-eyebrow">YOUR DONATIONS</p>
+          <h1>{isEdit ? 'Edit donation listing' : 'Create donation listing'}</h1></div>
         <p className="donation-notice">Use only unused, sealed stock marked for donation, with expiry after today (UTC).
           One active listing is allowed per medicine. No stock is deducted or reserved by publishing.
           Complete label information and a current administrator recall/restriction verification are required.
           Incomplete inventory can still be saved, but cannot be published.</p>
         {error && <div className="alert alert-error" role="alert">{error}</div>}
-        {loading ? <p role="status">Loading inventory...</p> : (isEdit ? Boolean(listing) : medicines.length > 0) ? (
+        {loadError && <div className="alert alert-error" role="alert">
+          Unable to load {isEdit ? 'the listing' : 'your inventory'}: {loadError}
+          <button type="button" className="listing-retry" onClick={() => setRefresh((value) => value + 1)}>Retry</button>
+        </div>}
+        {loading ? <p role="status">{isEdit ? 'Loading listing...' : 'Loading inventory...'}</p> : !loadError && ((isEdit ? Boolean(listing) : medicines.length > 0) ? (
           <form onSubmit={submit} className="medicine-form form-container">
             {isEdit ? <p>Medicine: <strong>{listing.medicine.name}</strong> | Current status: {listing.status}</p> : (
               <div className="form-group">
                 <label htmlFor="donation-medicine">Medicine from inventory *</label>
                 <select id="donation-medicine" required value={form.medicineId} disabled={saving}
-                  onChange={(event) => setForm({ ...form, medicineId: event.target.value, quantity: '' })}>
+                  onChange={(event) => {
+                    setForm({ ...form, medicineId: event.target.value, quantity: '' })
+                    setConfirmed(false)
+                  }}>
                   <option value="">Select a medicine to review eligibility</option>
                   {medicines.map((medicine) => <option key={medicine._id} value={medicine._id}>
                     {medicine.name} {medicine.strength || ''} | {canList(medicine) ? 'Eligible' : 'Not ready'} | Stock: {medicine.quantity}
@@ -176,7 +187,7 @@ export function DonationForm() {
             <p>Check stock, donation availability, packaging, expiry, and existing active listings.</p>
             <Link to="/medicines">Review inventory</Link>
           </div>
-        )}
+        ))}
       </main>
     </div>
   )

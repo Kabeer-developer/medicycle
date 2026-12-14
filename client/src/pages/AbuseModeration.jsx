@@ -27,19 +27,22 @@ export function AbuseModeration() {
   const [page, setPage] = useState(1)
   const [accountSearch, setAccountSearch] = useState('')
   const [accountQuery, setAccountQuery] = useState('')
-  const [data, setData] = useState(null)
+  const [loaded, setLoaded] = useState(null)
   const [reasons, setReasons] = useState({})
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState('')
   const [error, setError] = useState('')
+  const [loadError, setLoadError] = useState('')
   const [refresh, setRefresh] = useState(0)
+  const requestKey = JSON.stringify([mode, status, severity, accountQuery, page, refresh])
+  const data = loaded?.key === requestKey ? loaded.result : null
 
   useEffect(() => {
     let active = true
     const controller = new AbortController()
     async function load() {
       setLoading(true)
-      setError('')
+      setLoadError('')
       try {
         const query = new URLSearchParams({ page: String(page) })
         if (mode === 'reports') query.set('status', status)
@@ -49,16 +52,16 @@ export function AbuseModeration() {
         const result = await authenticatedRequest(
           `/moderation/admin/${resource}?${query}`, { signal: controller.signal }
         )
-        if (active) setData(result)
+        if (active) setLoaded({ key: requestKey, result })
       } catch (err) {
-        if (active && err.name !== 'AbortError') setError(err.message)
+        if (active && err.name !== 'AbortError') setLoadError(err.message)
       } finally {
         if (active) setLoading(false)
       }
     }
     if (['ADMIN', 'SUPERADMIN'].includes(user?.role)) load()
     return () => { active = false; controller.abort() }
-  }, [mode, status, severity, accountQuery, page, refresh, user?.role])
+  }, [mode, status, severity, accountQuery, page, refresh, requestKey, user?.role])
 
   async function reportAction(report, action) {
     const reason = reasons[report._id]?.trim() || ''
@@ -117,13 +120,13 @@ export function AbuseModeration() {
       <Sidebar />
       <main className="medicines-main moderation-page">
         <header className="medicines-header">
-          <div><h1>Abuse prevention &amp; moderation</h1>
+          <div><p className="moderation-eyebrow">ADMINISTRATION</p><h1>Abuse prevention &amp; moderation</h1>
             <p>Investigate reports, act on accounts, and review deterministic trust signals.</p></div>
         </header>
         <div className="moderation-tabs">
-          <button type="button" aria-pressed={mode === 'reports'} onClick={() => { setPage(1); setMode('reports') }}>Reports</button>
-          <button type="button" aria-pressed={mode === 'events'} onClick={() => { setPage(1); setMode('events') }}>Trust events</button>
-          <button type="button" aria-pressed={mode === 'users'} onClick={() => { setPage(1); setMode('users') }}>Accounts</button>
+          <button type="button" aria-pressed={mode === 'reports'} onClick={() => { setPage(1); setMode('reports'); setError('') }}>Reports</button>
+          <button type="button" aria-pressed={mode === 'events'} onClick={() => { setPage(1); setMode('events'); setError('') }}>Trust events</button>
+          <button type="button" aria-pressed={mode === 'users'} onClick={() => { setPage(1); setMode('users'); setError('') }}>Accounts</button>
           <button type="button" disabled={loading} onClick={() => setRefresh((value) => value + 1)}>Refresh</button>
         </div>
         {mode === 'reports' ? (
@@ -147,9 +150,10 @@ export function AbuseModeration() {
           </form>
         )}
         {error && <p className="error" role="alert">{error}</p>}
-        {loading ? <p role="status">Loading moderation records...</p> : data && mode === 'reports' ? <>
+        {loadError && <p className="error" role="alert">Unable to load moderation records: {loadError} Refresh to try again.</p>}
+        {loading ? <p role="status">Loading moderation records...</p> : !loadError && data && mode === 'reports' ? <>
           <p>{data.total} {status.toLowerCase()} report(s)</p>
-          {data.reports.length === 0 ? <section className="moderation-panel"><h2>No reports in this queue</h2></section> :
+          {data.reports.length === 0 ? <section className="moderation-panel"><h2>{data.total ? 'No reports on this page' : 'No reports in this queue'}</h2></section> :
             data.reports.map((report) => (
               <article className="moderation-panel" key={report._id}>
                 <header className="moderation-heading">
@@ -180,7 +184,7 @@ export function AbuseModeration() {
                       <p>Account: {report.subjectUser.status} · Moderation: {report.subjectUser.moderationStatus}
                         {report.subjectUser.moderationReason && ` · ${report.subjectUser.moderationReason}`}</p>
                       <div className="donation-actions">{userActions(report.subjectUser, user).map((action) => (
-                        <button key={action} type="button" disabled={Boolean(busy)}
+                        <button key={action} type="button" className={action === 'Suspend' || action === 'Deactivate' ? 'moderation-danger' : undefined} disabled={Boolean(busy)}
                           onClick={() => userAction(report.subjectUser, report._id, action)}>{action} account</button>
                       ))}</div>
                     </section>}
@@ -195,14 +199,15 @@ export function AbuseModeration() {
                 </details>
               </article>
             ))}
-          {data.total > data.pageSize && <div className="donation-actions">
-            <button type="button" disabled={data.page === 1} onClick={() => setPage((value) => value - 1)}>Previous</button>
-            <button type="button" disabled={data.page * data.pageSize >= data.total}
+          {(data.total > data.pageSize || data.page > 1) && <div className="donation-actions moderation-pagination" aria-label="Report pages">
+            <button type="button" disabled={data.page === 1 || Boolean(busy)} onClick={() => setPage((value) => value - 1)}>Previous</button>
+            <span>Page {data.page}</span>
+            <button type="button" disabled={data.page * data.pageSize >= data.total || Boolean(busy)}
               onClick={() => setPage((value) => value + 1)}>Next</button>
           </div>}
-        </> : data && mode === 'events' ? <>
+        </> : !loadError && data && mode === 'events' ? <>
           <p>{data.total} trust event(s)</p>
-          {data.events.length === 0 ? <section className="moderation-panel"><h2>No trust events to show</h2></section> :
+          {data.events.length === 0 ? <section className="moderation-panel"><h2>{data.total ? 'No trust events on this page' : 'No trust events to show'}</h2></section> :
             data.events.map((event) => (
               <article className={`moderation-panel moderation-event ${event.severity.toLowerCase()}`} key={event._id}>
                 <header className="moderation-heading">
@@ -214,16 +219,18 @@ export function AbuseModeration() {
                 {event.subjectUserId && <p>Subject user ID: {event.subjectUserId}</p>}
               </article>
             ))}
-          {data.total > data.pageSize && <div className="donation-actions">
+          {(data.total > data.pageSize || data.page > 1) && <div className="donation-actions moderation-pagination" aria-label="Trust event pages">
             <button type="button" disabled={data.page === 1} onClick={() => setPage((value) => value - 1)}>Previous</button>
+            <span>Page {data.page}</span>
             <button type="button" disabled={data.page * data.pageSize >= data.total}
               onClick={() => setPage((value) => value + 1)}>Next</button>
           </div>}
-        </> : data && mode === 'users' ? <>
+        </> : !loadError && data && mode === 'users' ? <>
           <p>{data.total} matching account(s)</p>
           {data.users.length === 0 ? <section className="moderation-panel">
-            <h2>{accountQuery.length < 2 ? 'Search for an account' : 'No matching accounts'}</h2>
-            <p>Enter at least two characters to find accounts that need moderation.</p>
+            <h2>{accountQuery.length < 2 ? 'Search for an account' : data.total ? 'No accounts on this page' : 'No matching accounts'}</h2>
+            <p>{accountQuery.length < 2 ? 'Enter at least two characters to find accounts that need moderation.' :
+              data.total ? 'Go to the previous page to see matching accounts.' : 'Try a different search.'}</p>
           </section> :
             data.users.map((account) => (
               <article className="moderation-panel" key={account._id}>
@@ -239,7 +246,7 @@ export function AbuseModeration() {
                       onChange={(event) => setReasons((current) => ({ ...current, [account._id]: event.target.value }))} />
                   </label>
                   <div className="donation-actions">{userActions(account, user).map((action) => (
-                    <button key={action} type="button" disabled={Boolean(busy)}
+                    <button key={action} type="button" className={action === 'Suspend' || action === 'Deactivate' ? 'moderation-danger' : undefined} disabled={Boolean(busy)}
                       onClick={() => userAction(account, account._id, action)}>{action} account</button>
                   ))}</div>
                 </>}
@@ -252,9 +259,10 @@ export function AbuseModeration() {
                 </details>
               </article>
             ))}
-          {data.total > data.pageSize && <div className="donation-actions">
-            <button type="button" disabled={data.page === 1} onClick={() => setPage((value) => value - 1)}>Previous</button>
-            <button type="button" disabled={data.page * data.pageSize >= data.total}
+          {(data.total > data.pageSize || data.page > 1) && <div className="donation-actions moderation-pagination" aria-label="Account pages">
+            <button type="button" disabled={data.page === 1 || Boolean(busy)} onClick={() => setPage((value) => value - 1)}>Previous</button>
+            <span>Page {data.page}</span>
+            <button type="button" disabled={data.page * data.pageSize >= data.total || Boolean(busy)}
               onClick={() => setPage((value) => value + 1)}>Next</button>
           </div>}
         </> : null}

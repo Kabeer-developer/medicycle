@@ -108,9 +108,9 @@ export function DonationMarketplace() {
   return (
     <div className="dashboard-layout">
       <Sidebar />
-      <main className="medicines-main donation-page">
+      <main className="medicines-main donation-page workflow-page marketplace-page">
         <header className="medicines-header">
-          <div><h1>Donation Marketplace</h1><p>List unused sealed medicines and discover available donations.</p></div>
+          <div><p className="workflow-eyebrow">YOUR DONATIONS</p><h1>Donation Marketplace</h1><p>List unused sealed medicines and discover available donations.</p></div>
           <div className="donation-actions">
             <Link className="btn-small edit" to="/matches">Match my requirements</Link>
             <Link className="btn-add-medicine" to="/donations/new">Create donation listing</Link>

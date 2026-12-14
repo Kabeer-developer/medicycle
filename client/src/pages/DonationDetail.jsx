@@ -69,14 +69,14 @@ export function DonationDetail() {
   return (
     <div className="dashboard-layout">
       <Sidebar />
-      <main className="medicines-main donation-page">
-        <Link to={listing?.canManage ? '/donations?mine=true' : '/donations'}>Back to donations</Link>
+      <main className="medicines-main donation-page workflow-page listing-detail-page">
+        <Link className="listing-back" to={listing?.canManage ? '/donations?mine=true' : '/donations'}>Back to donations</Link>
         {loading ? <p role="status">Loading donation details...</p> : error ? (
           <div className="error" role="alert">{error}<button type="button" onClick={() => setRefresh((value) => value + 1)}>Retry</button></div>
         ) : listing && (
           <article className="donation-detail">
             <header className="medicines-header">
-              <h1>{listing.medicine.name}</h1>
+              <div><p className="workflow-eyebrow">DONATION LISTING</p><h1>{listing.medicine.name}</h1></div>
               <span className={`donation-status ${listing.status.toLowerCase()}`}>{listing.status}</span>
             </header>
             {listing.medicine.imageUrl && <img className="donation-detail-image" src={listing.medicine.imageUrl} alt={listing.medicine.name} />}
@@ -117,7 +117,7 @@ export function DonationDetail() {
               {!listing.canManage && <Link to={`/reports/new?type=Listing&id=${listing._id}`}>Report listing</Link>}
               {listing.canManage && listing.status !== 'Cancelled' && <>
                 <Link className="btn-small edit" to={`/donations/${id}/edit`}>Edit listing</Link>
-                <button className="btn-small delete" type="button" disabled={cancelling} onClick={cancelListing}>
+                <button className="workflow-danger" type="button" disabled={cancelling} onClick={cancelListing}>
                   {cancelling ? 'Cancelling...' : 'Cancel listing'}
                 </button>
               </>}
@@ -127,7 +127,7 @@ export function DonationDetail() {
             {actionError && <p className="error" role="alert">{actionError}</p>}
             {!listing.canManage && listing.status === 'Active' && listing.availableQuantity === 0 &&
               <p role="status">All listed units are currently reserved. Check back if a reservation is cancelled or expires.</p>}
-            {!listing.canManage && listing.status === 'Active' && listing.availableQuantity > 0 && listing.safety.eligible && (
+            {!listing.canManage && listing.status === 'Active' && listing.availableQuantity > 0 && listing.safety?.eligible && (
               <form className="donation-detail safety-review-form" onSubmit={submitRequest} aria-labelledby="request-this-donation">
                 <h2 id="request-this-donation">Request this donation</h2>
                 {requestError && <p className="error" role="alert">{requestError}</p>}

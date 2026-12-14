@@ -5,12 +5,16 @@ import { useAuth } from '../contexts/AuthContext'
 import { authenticatedRequest } from '../api'
 import '../styles/MedicinesList.css'
 import '../styles/DonationMarketplace.css'
+import '../styles/Recall.css'
 
 export function RecallNotice({ recall }) {
   return (
-    <article className="donation-detail">
-      <h2><Link to={`/recalls/${recall._id}`}>{recall.medicineName}</Link></h2>
-      <p><strong>{recall.status} | {recall.severity}</strong> | Notice: {recall.reference}</p>
+    <article className="donation-detail recall-notice-card">
+      <div className="recall-card-heading">
+        <h2><Link to={`/recalls/${recall._id}`}>{recall.medicineName}</Link></h2>
+        <span className={`recall-status ${recall.status?.toLowerCase()}`}>{recall.status}</span>
+      </div>
+      <p><strong>{recall.severity}</strong> | Notice: {recall.reference}</p>
       <p>{recall.matchBy} name match | Manufacturer: {recall.manufacturer}
         {recall.strength && ` | Strength: ${recall.strength}`}{recall.form && ` | Form: ${recall.form}`}</p>
       <p>Affected batches: {recall.allBatches ? 'All batches' : recall.batchNumbers.join(', ')}</p>
@@ -57,9 +61,15 @@ export function RecallRegistry() {
     if (key !== 'page') next.delete('page')
     setParams(next, { replace: true })
   }
+  function clearFilters() {
+    const next = new URLSearchParams(params)
+    for (const key of ['search', 'status', 'severity', 'page']) next.delete(key)
+    setParams(next, { replace: true })
+  }
   return (
-    <div className="dashboard-layout"><Sidebar /><main className="medicines-main donation-page">
-      <header className="medicines-header"><h1>Medicine Recall Registry</h1>
+    <div className="dashboard-layout"><Sidebar /><main className="medicines-main donation-page workflow-page recall-page">
+      <header className="medicines-header"><div><p className="workflow-eyebrow">SAFETY &amp; RECALLS</p>
+        <h1>Medicine Recall Registry</h1><p>Search administrator-entered recall notices.</p></div>
         <div className="donation-actions">
           <Link to="/recall-alerts">My recall alerts</Link>
           {admin && <Link className="btn-add-medicine" to="/recalls/new">Create recall notice</Link>}
@@ -80,14 +90,19 @@ export function RecallRegistry() {
           <option value="">All severities</option>
           {['Class I', 'Class II', 'Class III', 'Unclassified'].map((value) => <option key={value}>{value}</option>)}
         </select>
-        <button type="button" disabled={loading} onClick={() => setRefresh((value) => value + 1)}>Refresh</button>
+        <button className="recall-control" type="button" disabled={loading} onClick={() => setRefresh((value) => value + 1)}>Refresh</button>
       </div>
       {loading ? <p role="status">Loading recall notices...</p> : error ? <p role="alert" className="error">{error}</p> : result && <>
-        <p>{result.total} notice(s). Page {result.page}.</p>
+        <p>{result.total} notice(s)</p>
         {result.recalls.map((recall) => <RecallNotice key={recall._id} recall={recall} />)}
-        {!result.total && <p>No matching local notices. This is not a safety clearance.</p>}
-        <div className="donation-actions">
+        {!result.total && <div className="empty-state recall-empty"><h2>No matching local notices</h2>
+          <p>This is not a safety clearance.</p>
+          {(params.get('search') || params.get('status') || params.get('severity')) &&
+            <button type="button" className="recall-control" onClick={clearFilters}>Clear filters</button>}
+        </div>}
+        <div className="donation-actions workflow-pagination" aria-label="Recall pages">
           <button type="button" disabled={result.page === 1} onClick={() => filter('page', String(result.page - 1))}>Previous</button>
+          <span>Page {result.page}</span>
           <button type="button" disabled={result.page * result.pageSize >= result.total}
             onClick={() => filter('page', String(result.page + 1))}>Next</button>
         </div>
@@ -132,9 +147,12 @@ export function RecallDetail() {
   }, [id, admin, page, refresh])
 
   return (
-    <div className="dashboard-layout"><Sidebar /><main className="medicines-main donation-page">
-      <Link to="/recalls">Back to recall registry</Link><h1>Recall notice details</h1>
-      <button type="button" disabled={loading} onClick={() => setRefresh((value) => value + 1)}>Refresh notice</button>
+    <div className="dashboard-layout"><Sidebar /><main className="medicines-main donation-page workflow-page recall-page">
+      <Link className="recall-back" to="/recalls">Back to recall registry</Link>
+      <header className="medicines-header"><div><p className="workflow-eyebrow">SAFETY &amp; RECALLS</p>
+        <h1>Recall notice details</h1></div>
+        <button className="recall-control" type="button" disabled={loading} onClick={() => setRefresh((value) => value + 1)}>Refresh notice</button>
+      </header>
       {loading ? <p role="status">Loading recall...</p> : error ? <p className="error" role="alert">{error}</p> : recall && <>
         <RecallNotice recall={recall} />
         {recall.status === 'Resolved' && <p className="donation-notice">Resolved notices no longer impose an automatic recall block.
@@ -150,8 +168,9 @@ export function RecallDetail() {
               Listing {listing._id} | {listing.quantity} units | {listing.restriction}
             </p>) : <p>No active stored donation listing.</p>}
           </article>)}
-          <div className="donation-actions">
+          <div className="donation-actions workflow-pagination" aria-label="Affected inventory pages">
             <button type="button" disabled={page === 1} onClick={() => setPage((value) => value - 1)}>Previous affected page</button>
+            <span>Page {page}</span>
             <button type="button" disabled={page * affected.pageSize >= affected.total}
               onClick={() => setPage((value) => value + 1)}>Next affected page</button>
           </div>

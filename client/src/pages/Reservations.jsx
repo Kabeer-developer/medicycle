@@ -15,6 +15,7 @@ export function Reservations() {
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState('')
   const [error, setError] = useState('')
+  const [loadError, setLoadError] = useState('')
   const [refresh, setRefresh] = useState(0)
 
   useEffect(() => {
@@ -23,11 +24,12 @@ export function Reservations() {
     async function load() {
       setLoading(true)
       setError('')
+      setLoadError('')
       try {
         const data = await authenticatedRequest(`/reservations?scope=${scope}&page=${page}`, { signal: controller.signal })
         if (active) setResult(data)
       } catch (err) {
-        if (active && err.name !== 'AbortError') setError(err.message)
+        if (active && err.name !== 'AbortError') setLoadError(err.message)
       } finally { if (active) setLoading(false) }
     }
     load()
@@ -53,9 +55,9 @@ export function Reservations() {
   return (
     <div className="dashboard-layout">
       <Sidebar />
-      <main className="medicines-main donation-page">
+      <main className="medicines-main donation-page workflow-page">
         <header className="medicines-header">
-          <div><h1>Reservations</h1><p>Track reserved units, availability and expiry.</p></div>
+          <div><p className="workflow-eyebrow">YOUR DONATIONS</p><h1>Reservations</h1><p>Track reserved units, availability and expiry.</p></div>
           <Link className="btn-small edit" to="/requests">Medicine requests</Link>
         </header>
         <p className="donation-notice">Reservations hold listed units for 48 hours and do not deduct inventory or complete a transfer.
@@ -66,7 +68,10 @@ export function Reservations() {
             onClick={() => changeScope(key)}>{label}</button>)}
         </div>
         {error && <p className="error" role="alert">{error}</p>}
-        {loading ? <p role="status">Loading reservations and refreshing expiry/safety status...</p> : result && <>
+        {loadError && <div className="error" role="alert">Unable to load reservations: {loadError}
+          <button type="button" className="mc-button mc-button--secondary" onClick={() => setRefresh((value) => value + 1)}>Retry</button>
+        </div>}
+        {loading ? <p role="status">Loading reservations and refreshing expiry/safety status...</p> : !loadError && result && <>
           <p>{result.total} reservation(s)</p>
           {result.reservations.length === 0 ? <div className="empty-state">
             <h2>No {scope === 'outgoing' ? 'reservations made' : 'reservations on your listings'}</h2>
@@ -105,13 +110,14 @@ export function Reservations() {
                 {reservation.canInitiateHandover && reservation.status === 'Active' && (
                   <Link to={`/handovers?reservation=${reservation._id}`}>Initiate handover</Link>
                 )}
-                {reservation.canCancel && <button type="button" disabled={Boolean(busy)}
+                {reservation.canCancel && <button type="button" className="workflow-danger" disabled={Boolean(busy)}
                   onClick={() => cancel(reservation)}>{busy === reservation._id ? 'Cancelling...' : 'Cancel reservation'}</button>}
               </div>
             </article>
           ))}
-          <div className="donation-actions">
+          <div className="donation-actions workflow-pagination" aria-label="Reservation pages">
             <button type="button" disabled={page === 1 || Boolean(busy)} onClick={() => setPage((value) => value - 1)}>Previous</button>
+            <span>Page {page}</span>
             <button type="button" disabled={page * result.pageSize >= result.total || Boolean(busy)}
               onClick={() => setPage((value) => value + 1)}>Next</button>
             <button type="button" disabled={loading || Boolean(busy)} onClick={() => setRefresh((value) => value + 1)}>Refresh</button>

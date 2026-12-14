@@ -9,11 +9,10 @@
 .donation-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 20px; }
 .donation-card { background: white; border: 1px solid #dce3eb; border-radius: 12px; overflow: hidden; }
 .donation-card > img { width: 100%; height: 190px; object-fit: contain; background: #f8fafc; }
-.donation-card-body { padding: 22px; }
+.donation-card-body { min-width: 0; padding: 22px; overflow-wrap: anywhere; }
 .donation-card h2 { font-size: 21px; }
 .donation-card p, .donation-detail p { line-height: 1.7; }
 .donation-description { white-space: pre-wrap; overflow-wrap: anywhere; }
-.donation-card .donation-description { max-height: 100px; overflow-y: auto; }
 .donation-status { display: inline-block; padding: 6px 12px; border-radius: 16px; font-size: 13px; font-weight: 700; background: #e2e8f0; color: #334155; }
 .donation-status.active { background: #dcfce7; color: #166534; }
 .donation-status.expired { background: #fee2e2; color: #991b1b; }
@@ -26,7 +25,7 @@
 .donation-page details > summary { cursor: pointer; font-weight: 600; }
 .donation-detail { margin-top: 24px; padding: 28px; background: white; border-radius: 12px; }
 .donation-detail-image { width: 100%; max-height: 320px; object-fit: contain; }
-.donation-info { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; }
+.donation-info { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 20px; }
 .donation-info dt { font-weight: 700; color: #475569; }
 .donation-info dd { margin: 8px 0 0; overflow-wrap: anywhere; }
 .donation-page textarea { width: 100%; padding: 12px; box-sizing: border-box; border: 1px solid #cbd5e1; border-radius: 8px; font: inherit; }
@@ -41,11 +40,77 @@
 .request-history { padding-left: 24px; }
 .request-history li { margin: 8px 0; line-height: 1.6; }
 
-@media (min-width: 769px) and (max-width: 1024px) {
-  .medicines-main.donation-page, .add-medicine-main.donation-page { margin-left: 250px; }
-}
-
 @media (max-width: 600px) {
   .donation-grid { grid-template-columns: 1fr; }
   .donation-detail { padding: 16px; }
 }
+
+.donation-page { background: var(--mc-canvas); color: var(--mc-ink); }
+.donation-page :is(.medicines-header, .form-header) h1 { color: #153b2e; letter-spacing: -.04em; }
+.donation-page .medicines-header p { color: #73877a; font-size: 14px; }
+.donation-page .donation-notice { border-left-color: #84ad88; border-radius: 0 9px 9px 0; background: #edf5e9; color: #345d40; line-height: 1.6; }
+.donation-page .donation-notice h2 { margin: 0 0 8px; color: #214e36; font-size: 16px; }
+.donation-page .donation-notice p { margin: 8px 0; font-size: 13px; }
+.donation-page .donation-tabs button { border-color: var(--mc-border-control); background: var(--mc-surface); color: var(--mc-ink); font-weight: 650; }
+.donation-page .donation-tabs button[aria-pressed='true'] { border-color: var(--mc-brand); background: var(--mc-brand); color: #fff; }
+.donation-page :is(.donation-card, .donation-detail, .form-container, .empty-state) { border: 1px solid var(--mc-border); border-radius: var(--mc-radius-card); background: var(--mc-surface); box-shadow: var(--mc-shadow-card); }
+.donation-page .donation-card > img { background: #f5f8f2; }
+.donation-page .donation-card h2 { margin: 14px 0 8px; font-size: 20px; letter-spacing: -.025em; }
+.donation-page .donation-card h2 a { color: #1c5139; text-decoration: none; }
+.donation-page .donation-card h2 a:hover { text-decoration: underline; }
+.donation-page .donation-card p { color: #5b7363; font-size: 13px; line-height: 1.6; }
+.donation-page .donation-card strong { color: #2b5440; }
+.donation-page :is(.btn-add-medicine, .btn-primary) { background: var(--mc-brand); color: #fff; }
+.donation-page :is(.btn-add-medicine, .btn-primary):hover:not(:disabled) { background: var(--mc-brand-hover); }
+.donation-page .btn-small.edit { background: var(--mc-secondary); color: var(--mc-brand); }
+.donation-page :is(.filter-input, .filter-select, .form-group input, .form-group select, textarea) { border-color: #dce6dc; color: #274938; }
+.donation-page :is(a, button, input, select, textarea, summary):focus-visible { outline: 3px solid #4d9c75; outline-offset: 3px; }
+.donation-page .error .mc-button { margin-left: 12px; }
+
+.workflow-page .workflow-eyebrow { margin: 0 0 10px; color: #50765e; font-size: 10px; font-weight: 750; letter-spacing: .14em; }
+.workflow-page .donation-tabs { margin: 24px 0; }
+.workflow-page .donation-detail { overflow-wrap: anywhere; }
+.workflow-page .donation-detail .medicines-header { margin-bottom: 12px; }
+.workflow-page .donation-detail h2 { margin: 0; color: #1b4634; font-size: 21px; }
+.workflow-page .donation-detail h2 a, .workflow-page .donation-detail .donation-actions a { color: #22623f; }
+.workflow-page .donation-detail h3 { margin-top: 24px; color: #294d3a; font-size: 15px; }
+.workflow-page .donation-detail > p, .workflow-page .request-history { color: #4a6754; font-size: 14px; }
+.workflow-page .donation-detail > p.donation-notice { color: #345d40; }
+.workflow-page :is(.donation-actions button, .handover-card > button, .handover-qr button, .handover-camera button, .trust-review-form button, .donation-detail > button) { padding: 10px 14px; border: 0; border-radius: var(--mc-radius-control); background: var(--mc-secondary); color: var(--mc-brand); cursor: pointer; font: inherit; font-size: 13px; font-weight: 650; }
+.workflow-page :is(.donation-actions button, .handover-card > button, .handover-qr button, .handover-camera button, .trust-review-form button, .donation-detail > button):hover:not(:disabled) { background: var(--mc-secondary-hover); }
+.workflow-page .donation-actions button.workflow-danger { background: var(--mc-danger-surface); color: var(--mc-danger); }
+.workflow-page .donation-actions button.workflow-danger:hover:not(:disabled) { background: #f5d9d4; }
+.workflow-page .workflow-pagination { margin: 24px 0; color: #526e5a; font-size: 13px; }
+.workflow-page .request-history { padding-left: 22px; }
+.location-page .location-refresh { padding: 10px 14px; border: 0; border-radius: 7px; background: #e6f2e9; color: #20583c; cursor: pointer; font: inherit; font-size: 13px; font-weight: 650; }
+.location-page .location-refresh:hover:not(:disabled) { background: #d7eadb; }
+.location-page .safety-review-form { margin: 20px 0; }
+.location-page .safety-review-form input:not([type='checkbox']) { border-color: #dce6dc; background: #fbfcfa; }
+.location-page .donation-confirm input { accent-color: var(--mc-brand); }
+.marketplace-page .donation-notice .donation-actions label, .matching-page .donation-actions label { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.marketplace-page .donation-notice select, .matching-page .donation-actions select { padding: 8px; border: 1px solid #d7e5d9; border-radius: 6px; background: #fff; color: #274938; font: inherit; }
+.matching-page .safety-review-form :is(input:not([type='checkbox']), select, textarea) { border-color: #dce6dc; background: #fbfcfa; }
+.matching-page input[type='checkbox'], .listing-form-page input[type='checkbox'] { accent-color: var(--mc-brand); }
+.matching-page .matching-results h4 { color: #294d3a; }
+.listing-form-page { padding: 48px clamp(24px, 4vw, 64px); }
+.listing-form-page :is(.form-header, .form-container, .donation-notice, .alert, .empty-state) { max-width: 960px; margin-right: auto; margin-left: auto; }
+.listing-form-page .form-header h1 { font-size: clamp(29px, 3vw, 40px); }
+.listing-form-page .medicine-form { padding: clamp(20px, 3vw, 32px); }
+.listing-form-page .form-group label { color: #375849; }
+.listing-form-page .donation-actions .btn-primary { background: var(--mc-brand); color: #fff; }
+.listing-form-page .donation-actions .btn-primary:hover:not(:disabled) { background: var(--mc-brand-hover); }
+.listing-back { display: inline-block; margin-bottom: 20px; color: #22623f; font-size: 13px; font-weight: 650; }
+.listing-retry { margin-left: 12px; padding: 8px 12px; border: 0; border-radius: 6px; background: #fff; color: #963e36; cursor: pointer; font: inherit; font-weight: 650; }
+.listing-detail-page .donation-info { padding: 20px 0; }
+.listing-detail-page .donation-info dt { color: #456651; font-size: 13px; }
+.listing-detail-page .donation-info dd { color: #284a38; }
+.listing-detail-page .safety-review-form { background: #f9fbf8; }
+@media (max-width: 1024px) { .listing-form-page { padding: 32px 24px; } }
+@media (max-width: 768px) { .listing-form-page { padding: 26px 18px; } }
+@media (max-width: 480px) { .listing-form-page { padding: 22px 14px; } }
+.safety-page .donation-notice { border-left-color: #bf8731; background: #fff7e8; color: #6d4a19; }
+.workflow-page .safety-review-form { grid-template-columns: minmax(0, 1fr); }
+.workflow-page .safety-review-form label { min-width: 0; }
+.workflow-page .safety-review-form label:not(.donation-confirm) { grid-template-columns: minmax(0, 1fr); }
+.workflow-page .safety-review-form :is(select, textarea) { box-sizing: border-box; width: 100%; min-width: 0; max-width: 100%; border-color: #dce6dc; background: #fbfcfa; }
+.safety-page .safety-review-form input[type='checkbox'] { accent-color: var(--mc-brand); }

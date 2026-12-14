@@ -48,9 +48,9 @@ export function ReportForm() {
       <Sidebar />
       <main className="medicines-main moderation-page">
         <header className="medicines-header">
-          <div><h1>Report {targetType.toLowerCase() || 'content'}</h1>
+          <div><p className="moderation-eyebrow">COMMUNITY SAFETY</p><h1>Report {targetType.toLowerCase() || 'content'}</h1>
             <p>Reports are private and reviewed by authorized administrators.</p></div>
-          <Link to="/reports/mine">My reports</Link>
+          <Link className="moderation-header-link" to="/reports/mine">My reports</Link>
         </header>
         {error && <p className="error" role="alert">{error}</p>}
         {!categories.length || !targetId ? <section className="moderation-panel">
@@ -108,14 +108,14 @@ export function MyReports() {
       <Sidebar />
       <main className="medicines-main moderation-page">
         <header className="medicines-header">
-          <div><h1>My reports</h1><p>Only you and authorized administrators can see report details.</p></div>
+          <div><p className="moderation-eyebrow">COMMUNITY SAFETY</p><h1>My reports</h1><p>Only you and authorized administrators can see report details.</p></div>
           <button type="button" disabled={loading} onClick={() => setRefresh((value) => value + 1)}>Refresh</button>
         </header>
-        {error && <p className="error" role="alert">{error}</p>}
-        {loading ? <p role="status">Loading your reports...</p> : data && <>
+        {error && <p className="error" role="alert">Unable to load your reports: {error} Refresh to try again.</p>}
+        {loading ? <p role="status">Loading your reports...</p> : !error && data?.page === page && <>
           <p>{data.total} report(s)</p>
           {data.reports.length === 0 ? <section className="moderation-panel">
-            <h2>No reports submitted</h2><p>Reports you submit from a profile, listing, or review appear here.</p>
+            <h2>{data.total ? 'No reports on this page' : 'No reports submitted'}</h2><p>Reports you submit from a profile, listing, or review appear here.</p>
           </section> : data.reports.map((report) => (
             <article className="moderation-panel" key={report._id}>
               <header className="moderation-heading">
@@ -127,8 +127,9 @@ export function MyReports() {
               {report.resolutionReason && <p>Outcome: {report.resolutionReason}</p>}
             </article>
           ))}
-          {data.total > data.pageSize && <div className="donation-actions">
+          {(data.total > data.pageSize || data.page > 1) && <div className="donation-actions moderation-pagination" aria-label="Your report pages">
             <button type="button" disabled={data.page === 1} onClick={() => setPage((value) => value - 1)}>Previous</button>
+            <span>Page {data.page}</span>
             <button type="button" disabled={data.page * data.pageSize >= data.total}
               onClick={() => setPage((value) => value + 1)}>Next</button>
           </div>}

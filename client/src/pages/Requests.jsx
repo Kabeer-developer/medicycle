@@ -20,6 +20,7 @@ export function Requests() {
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState('')
   const [error, setError] = useState('')
+  const [loadError, setLoadError] = useState('')
   const [refresh, setRefresh] = useState(0)
 
   useEffect(() => {
@@ -28,13 +29,14 @@ export function Requests() {
     async function load() {
       setLoading(true)
       setError('')
+      setLoadError('')
       try {
         const result = scope === 'notifications'
           ? await authenticatedRequest(`/requests/notifications?page=${page}`, { signal: controller.signal })
           : await authenticatedRequest(`/requests?scope=${scope}&page=${page}`, { signal: controller.signal })
         if (active) setData(result)
       } catch (err) {
-        if (active && err.name !== 'AbortError') setError(err.message)
+        if (active && err.name !== 'AbortError') setLoadError(err.message)
       } finally { if (active) setLoading(false) }
     }
     load()
@@ -85,9 +87,9 @@ export function Requests() {
   return (
     <div className="dashboard-layout">
       <Sidebar />
-      <main className="medicines-main donation-page">
+      <main className="medicines-main donation-page workflow-page">
         <header className="medicines-header">
-          <div><h1>Medicine Requests</h1><p>Track incoming and outgoing requests and their status history.</p></div>
+          <div><p className="workflow-eyebrow">YOUR DONATIONS</p><h1>Medicine Requests</h1><p>Track incoming and outgoing requests and their status history.</p></div>
           <Link className="btn-small edit" to="/donations">Find donations</Link>
         </header>
         <p className="donation-notice">A request and donor approval do not reserve, transfer, or guarantee inventory.
@@ -98,11 +100,15 @@ export function Requests() {
             onClick={() => changeScope(key)}>{label}{key === 'notifications' && data?.unread ? ` (${data.unread} unread)` : ''}</button>)}
         </div>
         {error && <p className="error" role="alert">{error}</p>}
-        {loading ? <p role="status">Loading {scope === 'notifications' ? 'notifications' : 'requests'}...</p> : data && <>
+        {loadError && <div className="error" role="alert">Unable to load requests: {loadError}
+          <button type="button" className="mc-button mc-button--secondary" onClick={() => setRefresh((value) => value + 1)}>Retry</button>
+        </div>}
+        {loading ? <p role="status">Loading {scope === 'notifications' ? 'notifications' : 'requests'}...</p> : !loadError && data && <>
           {scope === 'notifications' ? (
             <>
               <p>{data.unread} unread | {data.total} notification(s)</p>
-              {data.notifications.length === 0 ? <p>No notifications yet.</p> : data.notifications.map((item) => (
+              {data.notifications.length === 0 ? <div className="empty-state"><h2>No request notifications yet</h2>
+                <p>Updates about your requests will appear here.</p></div> : data.notifications.map((item) => (
                 <article className="donation-detail" key={item._id}>
                   <h2>{item.event} | {item.readAt ? 'Read' : 'Unread'}</h2>
                   <p>{item.message}</p>
@@ -150,9 +156,9 @@ export function Requests() {
                   <div className="donation-actions">
                     {request.canApprove && <button type="button" disabled={Boolean(busy)}
                       onClick={() => act(request, 'approve')}>{busy === `${request._id}:approve` ? 'Approving...' : 'Approve (does not reserve)'}</button>}
-                    {request.canReject && <button type="button" disabled={Boolean(busy)}
+                    {request.canReject && <button type="button" className="workflow-danger" disabled={Boolean(busy)}
                       onClick={() => act(request, 'reject')}>{busy === `${request._id}:reject` ? 'Declining...' : 'Reject request'}</button>}
-                    {request.canCancel && <button type="button" disabled={Boolean(busy)}
+                    {request.canCancel && <button type="button" className="workflow-danger" disabled={Boolean(busy)}
                       onClick={() => act(request, 'cancel')}>{busy === `${request._id}:cancel` ? 'Cancelling...' : 'Cancel request'}</button>}
                     {request.canReserve && <button type="button" disabled={Boolean(busy)}
                       onClick={() => reserve(request)}>{busy === `${request._id}:reserve` ? 'Reserving...' : 'Reserve available units'}</button>}
@@ -161,8 +167,9 @@ export function Requests() {
               ))}
             </>
           )}
-          <div className="donation-actions">
+          <div className="donation-actions workflow-pagination" aria-label="Request pages">
             <button type="button" disabled={page === 1 || Boolean(busy)} onClick={() => setPage((value) => value - 1)}>Previous</button>
+            <span>Page {page}</span>
             <button type="button" disabled={page * data.pageSize >= data.total || Boolean(busy)}
               onClick={() => setPage((value) => value + 1)}>Next</button>
             <button type="button" disabled={loading || Boolean(busy)} onClick={() => setRefresh((value) => value + 1)}>Refresh</button>

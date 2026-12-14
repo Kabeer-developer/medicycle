@@ -26,3 +26,31 @@
 .moderation-user h3 { margin-top: 0; }
 .moderation-event { border-left: 4px solid #cbd5df; }
 .moderation-event.high { border-left-color: #bf4848; }
+
+.moderation-page .medicines-header { gap: 18px; align-items: flex-start; }
+.moderation-page .medicines-header p:not(.moderation-eyebrow) { margin: 8px 0 0; color: #647d6c; }
+.moderation-page .moderation-eyebrow { margin: 0 0 8px; color: #738b7a; font-size: .72rem; font-weight: 700; letter-spacing: .12em; }
+.moderation-page button, .moderation-page .moderation-header-link { display: inline-flex; min-height: 40px; align-items: center; justify-content: center; box-sizing: border-box; padding: 9px 16px; border: 1px solid #d5e5d8; border-radius: 9px; background: #e8f4eb; color: #20583c; font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; }
+.moderation-page button:hover:not(:disabled), .moderation-page .moderation-header-link:hover { background: #dcefe1; }
+.moderation-page button:disabled { opacity: .55; cursor: not-allowed; }
+.moderation-page .moderation-tabs button[aria-pressed="true"] { border-color: var(--mc-brand); background: var(--mc-brand); color: #fff; }
+.moderation-page button.moderation-danger { border-color: #efcfca; background: #fff3f1; color: #973b32; }
+.moderation-page .moderation-panel { min-width: 0; border-color: var(--mc-border); box-shadow: 0 4px 20px #22453109; overflow-wrap: anywhere; }
+.moderation-page .moderation-panel h2, .moderation-page .moderation-panel h3 { color: #1d513b; }
+.moderation-page .moderation-panel a { color: #286c49; font-weight: 650; }
+.moderation-page .moderation-heading p { color: #647d6c; }
+.moderation-page .moderation-form, .moderation-page .moderation-form label, .moderation-page .moderation-reason { min-width: 0; grid-template-columns: minmax(0, 1fr); }
+.moderation-page :is(.moderation-form select, .moderation-form textarea, .moderation-reason textarea, .moderation-filter select, .moderation-filter input) { box-sizing: border-box; min-width: 0; max-width: 100%; border-color: #d5e5d8; border-radius: 8px; background: #fbfcfa; color: #274938; }
+.moderation-page :is(.moderation-form label, .moderation-reason, .moderation-filter) { color: #355747; }
+.moderation-page .moderation-form button { justify-self: start; }
+.moderation-page .moderation-privacy { margin: 0; padding: 12px 14px; border-left: 3px solid #bf8731; border-radius: 4px; background: #fff7e8; color: #6d4a19; }
+.moderation-page .moderation-user { border-left-color: #8dbfa0; background: #f0f8f1; }
+.moderation-page .donation-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 16px 0; }
+.moderation-page .moderation-pagination { justify-content: flex-end; color: #526e5c; }
+.moderation-page .error { padding: 12px 15px; border: 1px solid #eccdc8; border-radius: 9px; background: #fff3f1; color: #973b32; }
+.moderation-page :is(a, button, input, select, textarea, summary):focus-visible { outline: 3px solid #4d9c75; outline-offset: 3px; }
+@media (max-width: 720px) {
+  .moderation-page .medicines-header { flex-direction: column; }
+  .moderation-page .moderation-panel { padding: 16px; }
+  .moderation-page .moderation-filter { max-width: none; align-items: stretch; flex-direction: column; }
+}

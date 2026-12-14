@@ -698,6 +698,11 @@
   color: var(--home-green);
 }
 
+.home-page :is(a, button):focus-visible {
+  outline: 3px solid #4d9c75;
+  outline-offset: 3px;
+}
+
 @media (max-width: 900px) {
   .home-hero {
     min-height: 530px;
@@ -758,7 +763,10 @@
   .home-nav-login,
   .home-nav-dashboard,
   .home-nav-profile {
-    font-size: 11px;
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    font-size: 13px;
   }
 
   .home-account-nav {
@@ -767,9 +775,9 @@
   }
 
   .home-nav-signup {
-    min-height: 34px;
+    min-height: 44px;
     padding: 0 11px;
-    font-size: 11px;
+    font-size: 13px;
   }
 
   .home-hero {

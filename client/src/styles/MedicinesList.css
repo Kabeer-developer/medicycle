@@ -110,6 +110,27 @@
   text-decoration: underline;
 }
 
+.medicines-main:not(.donation-page) {
+  min-width: 0;
+  background: var(--mc-canvas);
+  color: var(--mc-ink);
+}
+.medicines-main:not(.donation-page) .medicines-header h1 { color: #153b2e; letter-spacing: -.035em; }
+.medicines-main:not(.donation-page) .btn-add-medicine { border: 0; background: var(--mc-brand); color: #fff; cursor: pointer; }
+.medicines-main:not(.donation-page) .btn-add-medicine:hover { background: var(--mc-brand-hover); box-shadow: none; }
+.medicines-main:not(.donation-page) :is(.filter-input, .filter-select) { border-color: #dce6dc; background: #fff; color: #274938; }
+.medicines-main:not(.donation-page) :is(.filter-input, .filter-select):focus { border-color: #4a8d69; box-shadow: 0 0 0 3px #dceee0; }
+.medicines-main:not(.donation-page) .medicines-table { border: 1px solid var(--mc-border); box-shadow: 0 4px 20px rgba(34, 69, 49, .035); }
+.medicines-main:not(.donation-page) .medicines-table th { background: #f8faf7; border-bottom: 1px solid #e6ede7; color: #748679; }
+.medicines-main:not(.donation-page) .medicines-table td { border-color: #edf1eb; color: #506b5c; }
+.medicines-main:not(.donation-page) .medicine-link { color: #1d6545; font-weight: 650; }
+.medicines-main:not(.donation-page) .btn-small.edit { background: #e6f2e9; color: #20583c; }
+.medicines-main:not(.donation-page) .btn-small.delete { background: #faeae7; color: #a83932; }
+.medicines-main:not(.donation-page) .empty-state { border: 1px solid var(--mc-border); box-shadow: 0 4px 20px rgba(34, 69, 49, .035); }
+.medicines-main:not(.donation-page) .empty-icon { display: grid; width: 52px; height: 52px; margin: 0 auto 18px; place-items: center; border-radius: 12px; background: #eaf5ed; color: #376d50; }
+.medicines-main:not(.donation-page) :is(a, button, input, select):focus-visible { outline: 3px solid #4d9c75; outline-offset: 3px; }
+.medicines-main:not(.donation-page) .medicines-table:focus-visible { outline: 3px solid var(--mc-focus); outline-offset: 3px; }
+
 .medicines-table tbody tr:hover {
   background: #f9f9f9;
 }

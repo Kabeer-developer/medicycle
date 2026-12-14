@@ -92,9 +92,9 @@ export function DonationMatching() {
   return (
     <div className="dashboard-layout">
       <Sidebar />
-      <main className="medicines-main donation-page">
+      <main className="medicines-main donation-page workflow-page matching-page">
         <header className="medicines-header">
-          <div><h1>Donation Matching</h1><p>Explainable recommendations for your explicit recipient requirements.</p></div>
+          <div><p className="workflow-eyebrow">YOUR DONATIONS</p><h1>Donation Matching</h1><p>Explainable recommendations for your explicit recipient requirements.</p></div>
           <Link className="btn-small edit" to="/donations">Browse marketplace</Link>
         </header>
         <p className="donation-notice">Matching is logistical, not medical advice. Enter label information verified with a pharmacist.

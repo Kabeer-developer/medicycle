@@ -5,6 +5,7 @@ import { useAuth } from '../contexts/AuthContext'
 import { authenticatedRequest } from '../api'
 import '../styles/MedicinesList.css'
 import '../styles/DonationMarketplace.css'
+import '../styles/Recall.css'
 
 const initialForm = {
   reference: '', medicineName: '', matchBy: 'Brand', manufacturer: '', strength: '', form: '',
@@ -67,9 +68,10 @@ export function RecallForm() {
   }
   if (!admin) return <Navigate to="/unauthorized" replace />
   return (
-    <div className="dashboard-layout"><Sidebar /><main className="medicines-main donation-page">
-      <Link to={id ? `/recalls/${id}` : '/recalls'}>Back to recalls</Link>
-      <h1>{id ? 'Edit recall notice' : 'Create recall notice'}</h1>
+    <div className="dashboard-layout"><Sidebar /><main className="medicines-main donation-page workflow-page recall-page">
+      <Link className="recall-back" to={id ? `/recalls/${id}` : '/recalls'}>Back to recalls</Link>
+      <header className="medicines-header"><div><p className="workflow-eyebrow">SAFETY &amp; RECALLS</p>
+        <h1>{id ? 'Edit recall notice' : 'Create recall notice'}</h1></div></header>
       <p className="donation-notice">Copy the exact product scope from an authoritative source. Brand matching uses the
         medicine name; generic matching uses the generic name. Manufacturer is always checked.
         Blank strength/form applies across strengths/forms; all batches must be explicitly selected.

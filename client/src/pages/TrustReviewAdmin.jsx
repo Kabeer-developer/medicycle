@@ -15,10 +15,12 @@ export function TrustReviewAdmin() {
     return statuses.includes(requested) ? requested : 'Pending'
   })
   const [queue, setQueue] = useState(null)
+  const [page, setPage] = useState(1)
   const [reasons, setReasons] = useState({})
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState('')
   const [error, setError] = useState('')
+  const [loadError, setLoadError] = useState('')
   const [refresh, setRefresh] = useState(0)
 
   useEffect(() => {
@@ -26,19 +28,19 @@ export function TrustReviewAdmin() {
     const controller = new AbortController()
     async function load() {
       setLoading(true)
-      setError('')
+      setLoadError('')
       try {
-        const result = await authenticatedRequest(`/trust/admin/reviews?status=${status}`, { signal: controller.signal })
+        const result = await authenticatedRequest(`/trust/admin/reviews?status=${status}&page=${page}`, { signal: controller.signal })
         if (active) setQueue(result)
       } catch (err) {
-        if (active && err.name !== 'AbortError') setError(err.message)
+        if (active && err.name !== 'AbortError') setLoadError(err.message)
       } finally {
         if (active) setLoading(false)
       }
     }
     if (['ADMIN', 'SUPERADMIN'].includes(user?.role)) load()
     return () => { active = false; controller.abort() }
-  }, [status, refresh, user?.role])
+  }, [status, page, refresh, user?.role])
 
   async function moderate(review, action) {
     const reason = reasons[review._id]?.trim() || ''
@@ -69,20 +71,22 @@ export function TrustReviewAdmin() {
       <Sidebar />
       <main className="medicines-main trust-page">
         <header className="medicines-header">
-          <div><h1>Review moderation</h1><p>Approve, reject, or hide transaction reviews. Decisions are recorded.</p></div>
+          <div><p className="trust-eyebrow">ADMINISTRATION</p><h1>Review moderation</h1>
+            <p>Approve, reject, or hide transaction reviews. Decisions are recorded.</p></div>
         </header>
         <div className="trust-admin-filters">
           <label htmlFor="trust-review-status">Status</label>
-          <select id="trust-review-status" value={status} onChange={(event) => setStatus(event.target.value)}>
+          <select id="trust-review-status" value={status} onChange={(event) => { setStatus(event.target.value); setPage(1); setError('') }}>
             {statuses.map((value) => <option key={value}>{value}</option>)}
           </select>
           <button type="button" disabled={loading} onClick={() => setRefresh((value) => value + 1)}>Refresh</button>
         </div>
         {error && <p className="error" role="alert">{error}</p>}
-        {loading ? <p role="status">Loading review queue...</p> : queue && (
+        {loadError && <p className="error" role="alert">Unable to load reviews: {loadError} Refresh to try again.</p>}
+        {loading ? <p role="status">Loading review queue...</p> : !loadError && queue && (
           <>
             <p>{queue.total} {status.toLowerCase()} review(s)</p>
-            {queue.reviews.length === 0 ? <div className="empty-state"><h2>No reviews to show</h2></div> :
+            {queue.reviews.length === 0 ? <div className="empty-state"><h2>{queue.total ? 'No reviews on this page' : 'No reviews to show'}</h2></div> :
               queue.reviews.map((review) => (
                 <article className="trust-panel" key={review._id}>
                   <header className="trust-admin-review-heading">
@@ -100,9 +104,9 @@ export function TrustReviewAdmin() {
                   <div className="donation-actions">
                     {review.status === 'Pending' && <>
                       <button type="button" disabled={Boolean(busy)} onClick={() => moderate(review, 'Publish')}>Publish</button>
-                      <button type="button" disabled={Boolean(busy)} onClick={() => moderate(review, 'Reject')}>Reject</button>
+                      <button type="button" className="trust-danger" disabled={Boolean(busy)} onClick={() => moderate(review, 'Reject')}>Reject</button>
                     </>}
-                    {review.status === 'Published' && <button type="button" disabled={Boolean(busy)}
+                    {review.status === 'Published' && <button type="button" className="trust-danger" disabled={Boolean(busy)}
                       onClick={() => moderate(review, 'Hide')}>Hide</button>}
                     {review.status === 'Hidden' && <button type="button" disabled={Boolean(busy)}
                       onClick={() => moderate(review, 'Restore')}>Restore</button>}
@@ -116,6 +120,12 @@ export function TrustReviewAdmin() {
                   </details>
                 </article>
               ))}
+            <div className="donation-actions trust-pagination" aria-label="Review moderation pages">
+              <button type="button" disabled={page === 1 || Boolean(busy)} onClick={() => setPage((value) => value - 1)}>Previous</button>
+              <span>Page {page}</span>
+              <button type="button" disabled={page * queue.pageSize >= queue.total || Boolean(busy)}
+                onClick={() => setPage((value) => value + 1)}>Next</button>
+            </div>
           </>
         )}
       </main>

@@ -1,7 +1,3 @@
-.notification-page {
-  max-width: 1200px;
-}
-
 .notification-preferences {
   margin: 20px 0;
   padding: 20px;
@@ -140,3 +136,24 @@
     gap: 4px;
   }
 }
+
+.notification-page .notification-eyebrow { margin: 0 0 10px; color: #50765e; font-size: 10px; font-weight: 750; letter-spacing: .14em; }
+.notification-page .notification-preferences, .notification-page .notification-card { border-color: var(--mc-border); box-shadow: 0 4px 20px rgba(34, 69, 49, .035); }
+.notification-page .notification-preferences { padding: 24px; }
+.notification-page .notification-section-heading h2, .notification-page .notification-card h2 { color: #1b4634; }
+.notification-page .notification-section-heading p, .notification-page .notification-email-note, .notification-page .notification-count, .notification-page .notification-date { color: #5b7363; }
+.notification-page .notification-preference-list label { color: #345b44; }
+.notification-page .notification-preference-list input { accent-color: var(--mc-brand); }
+.notification-page .notification-toolbar select { border-color: #d7e5d9; color: #274938; }
+.notification-page :is(.notification-toolbar button, .notification-card button, .notification-pagination button, .notification-clear) { padding: 9px 13px; border: 0; border-radius: 6px; background: var(--mc-brand); color: #fff; cursor: pointer; font: inherit; font-size: 13px; font-weight: 650; }
+.notification-page :is(.notification-toolbar button, .notification-card button, .notification-pagination button, .notification-clear):hover:not(:disabled) { background: var(--mc-brand-hover); }
+.notification-page .notification-pagination button:disabled { opacity: .55; cursor: not-allowed; }
+.notification-page .notification-card { border-left: 4px solid #57946a; background: #fff; overflow-wrap: anywhere; }
+.notification-page .notification-card.is-read { border-left-color: #c7d7ca; background: #fafcf9; }
+.notification-page .notification-category { color: #537c60; letter-spacing: .08em; }
+.notification-page .notification-state { padding: 4px 9px; border-radius: 20px; background: #edf1ed; color: #546b5b; font-size: 12px; }
+.notification-page .notification-state.unread { background: #e4f2e6; color: #245c3b; }
+.notification-page .notification-card a { color: #22623f; font-weight: 650; }
+.notification-page .notification-preferences-error { color: #a22d2d; }
+.notification-page :is(a, button, input, select):focus-visible { outline: 3px solid #4d9c75; outline-offset: 3px; }
+@media (max-width: 600px) { .notification-page .notification-preferences { padding: 16px; } }

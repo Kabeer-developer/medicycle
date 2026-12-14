@@ -1,7 +1,9 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { ArrowLeft, Camera, Check, ClipboardList, FileSearch, ImagePlus, Save, ScanLine, Trash2 } from 'lucide-react'
 import { Sidebar } from '../components/Sidebar'
-import '../styles/Scanner.css'
+import { Button } from '../components/Button'
+import { ScannerCamera } from '../components/ScannerCamera'
 
 export function Scanner() {
   const navigate = useNavigate()
@@ -16,25 +18,34 @@ export function Scanner() {
   const [ocrText, setOcrText] = useState('') // Store OCR text for debugging
   const [showOCR, setShowOCR] = useState(false) // Toggle OCR text visibility
   const [warnings, setWarnings] = useState([])
+  const [cameraOpen, setCameraOpen] = useState(false)
+  const cameraButtonRef = useRef(null)
 
   const loadHistory = useCallback(async () => {
     setLoading(true)
+    setError('')
     try {
       const token = localStorage.getItem('accessToken')
       const res = await fetch('/api/scanner/history', {
         headers: { Authorization: `Bearer ${token}` },
       })
 
-      if (res.ok) {
+      if (!res.ok) {
         const data = await res.json()
-        setScanHistory(data)
+        throw new Error(data.error || 'Unable to load scan history')
       }
+      const data = await res.json()
+      setScanHistory(data)
     } catch (err) {
       setError(err.message)
     } finally {
       setLoading(false)
     }
   }, [])
+
+  useEffect(() => () => {
+    if (imagePreview) URL.revokeObjectURL(imagePreview)
+  }, [imagePreview])
 
   useEffect(() => {
     if (step === 'history') {
@@ -43,8 +54,7 @@ export function Scanner() {
     }
   }, [step, loadHistory])
 
-  async function handleImageUpload(e) {
-    const file = e.target.files?.[0]
+  async function scanImage(file) {
     if (!file) return
 
     if (!file.type.startsWith('image/')) {
@@ -94,6 +104,18 @@ export function Scanner() {
     } finally {
       setLoading(false)
     }
+  }
+
+  function handleImageUpload(event) {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (file) setCameraOpen(false)
+    scanImage(file)
+  }
+
+  function closeCamera() {
+    setCameraOpen(false)
+    requestAnimationFrame(() => cameraButtonRef.current?.focus())
   }
 
   function handleDataChange(e) {
@@ -201,6 +223,7 @@ export function Scanner() {
 
   function resetScanner() {
     setStep('upload')
+    setCameraOpen(false)
     setImagePreview('')
     setScannerId('')
     setCorrectedData(null)
@@ -222,19 +245,20 @@ export function Scanner() {
 
       <main className="scanner-main">
         <div className="scanner-header">
-          <h1>📸 Medicine Scanner</h1>
-          <p>Scan or upload medicine images to extract information automatically</p>
+          <p className="scanner-eyebrow">YOUR INVENTORY</p>
+          <h1>Medicine scanner</h1>
+          <p>Turn a clear package photo into an inventory record.</p>
         </div>
 
         <div className="scanner-container">
-          {error && <div className="alert alert-error">{error}</div>}
+          {error && <div className="alert alert-error" role="alert">{error}</div>}
           {warnings.map((warning) => (
             <div key={warning} className="alert alert-warning" role="status">{warning}</div>
           ))}
 
           {step === 'upload' && (
             <div className="scanner-upload">
-              <div className="upload-box">
+              <div className="upload-box mc-card">
                 <input
                   type="file"
                   accept="image/*"
@@ -242,34 +266,56 @@ export function Scanner() {
                   disabled={loading}
                   className="file-input"
                   id="medicineImage"
+                  aria-label="Upload medicine image"
                 />
-                <label htmlFor="medicineImage" className="upload-label">
-                  <div className="upload-icon">📷</div>
-                  <h3>Upload Medicine Image</h3>
-                  <p>Click to select or drag & drop</p>
-                  <p className="file-info">JPG, PNG, WebP • Max 10MB</p>
+                <label htmlFor="medicineImage" className={`upload-label${loading ? ' is-processing' : ''}`}>
+                  <span className="upload-icon"><ImagePlus size={27} aria-hidden="true" /></span>
+                  {loading ? (
+                    <span role="status" className="upload-processing">Reading your image...</span>
+                  ) : (
+                    <>
+                      <span className="upload-kicker">SCAN YOUR MEDICINE</span>
+                      <h2>Start with a clear photo</h2>
+                      <p>Choose an image of the medicine package.</p>
+                      <span className="upload-choose">Choose an image</span>
+                      <p className="file-info">JPG, PNG, WebP · Up to 10 MB</p>
+                    </>
+                  )}
                 </label>
               </div>
-
+              {cameraOpen ? <ScannerCamera onClose={closeCamera} onCapture={(file) => {
+                setCameraOpen(false)
+                scanImage(file)
+              }} /> : (
+                <Button ref={cameraButtonRef} variant="secondary" disabled={loading} onClick={() => {
+                  setError('')
+                  setCameraOpen(true)
+                }}><Camera size={17} aria-hidden="true" /> Open camera</Button>
+              )}
+              <p className="scanner-safety"><ScanLine size={17} aria-hidden="true" /> Always check extracted details against the package before saving.</p>
               <div className="scanner-actions">
-                <button
-                  type="button"
-                  onClick={() => setStep('history')}
-                  className="btn-secondary"
+                <Button
+                  onClick={() => { setCameraOpen(false); setStep('history') }}
+                  disabled={loading}
                 >
-                  📋 Scan History
-                </button>
+                  <ClipboardList size={17} aria-hidden="true" /> Scan history
+                </Button>
               </div>
             </div>
           )}
 
           {step === 'review' && (
-            <div className="scanner-review">
+            <div className="scanner-review mc-card">
               <div className="review-image">
                 {imagePreview && <img src={imagePreview} alt="Medicine" />}
               </div>
 
               <div className="review-data">
+                <div className="review-heading">
+                  <p className="scanner-eyebrow">REVIEW YOUR SCAN</p>
+                  <h2>Check the details</h2>
+                  <p>Compare every field with the package before saving.</p>
+                </div>
                 <div className="confidence-badge">
                   <div className={`confidence ${getConfidenceColor(confidence)}`}>
                     Confidence: {Math.round(confidence * 100)}%
@@ -280,7 +326,7 @@ export function Scanner() {
                     className="btn-text"
                     title="View extracted OCR text"
                   >
-                    {showOCR ? '🔍 Hide OCR' : '🔍 Show OCR'}
+                    <FileSearch size={16} aria-hidden="true" /> {showOCR ? 'Hide extracted text' : 'Show extracted text'}
                   </button>
                 </div>
 
@@ -293,8 +339,10 @@ export function Scanner() {
 
                 <form className="review-form">
                   <div className="form-group">
-                    <label>Medicine Name *</label>
+                    <label htmlFor="scan-name">Medicine Name *</label>
                     <input
+                      id="scan-name"
+                      className="mc-field"
                       type="text"
                       name="name"
                       value={correctedData?.name || ''}
@@ -306,8 +354,10 @@ export function Scanner() {
 
                   <div className="form-row">
                     <div className="form-group">
-                      <label>Generic Name</label>
+                      <label htmlFor="scan-generic">Generic Name</label>
                       <input
+                        id="scan-generic"
+                        className="mc-field"
                         type="text"
                         name="genericName"
                         value={correctedData?.genericName || ''}
@@ -315,8 +365,10 @@ export function Scanner() {
                       />
                     </div>
                     <div className="form-group">
-                      <label>Strength</label>
+                      <label htmlFor="scan-strength">Strength</label>
                       <input
+                        id="scan-strength"
+                        className="mc-field"
                         type="text"
                         name="strength"
                         value={correctedData?.strength || ''}
@@ -327,8 +379,10 @@ export function Scanner() {
 
                   <div className="form-row">
                     <div className="form-group">
-                      <label>Manufacturer</label>
+                      <label htmlFor="scan-manufacturer">Manufacturer</label>
                       <input
+                        id="scan-manufacturer"
+                        className="mc-field"
                         type="text"
                         name="manufacturer"
                         value={correctedData?.manufacturer || ''}
@@ -336,8 +390,10 @@ export function Scanner() {
                       />
                     </div>
                     <div className="form-group">
-                      <label>Batch Number</label>
+                      <label htmlFor="scan-batch">Batch Number</label>
                       <input
+                        id="scan-batch"
+                        className="mc-field"
                         type="text"
                         name="batchNumber"
                         value={correctedData?.batchNumber || ''}
@@ -348,9 +404,12 @@ export function Scanner() {
 
                   <div className="form-row">
                     <div className="form-group">
-                      <label>Expiry Date</label>
-                      <small>Month/year labels use the last day of the month. Verify against the pack.</small>
+                      <label htmlFor="scan-expiry">Expiry Date</label>
+                      <small id="scan-expiry-help">Month/year labels use the last day of the month. Verify against the pack.</small>
                       <input
+                        id="scan-expiry"
+                        className="mc-field"
+                        aria-describedby="scan-expiry-help"
                         type="date"
                         name="expiryDate"
                         value={
@@ -362,8 +421,10 @@ export function Scanner() {
                       />
                     </div>
                     <div className="form-group">
-                      <label>Form</label>
+                      <label htmlFor="scan-form">Form</label>
                       <select
+                        id="scan-form"
+                        className="mc-field"
                         name="form"
                         value={correctedData?.form || ''}
                         onChange={handleDataChange}
@@ -381,8 +442,10 @@ export function Scanner() {
 
                   <div className="form-row">
                     <div className="form-group">
-                      <label>Quantity</label>
+                      <label htmlFor="scan-quantity">Quantity</label>
                       <input
+                        id="scan-quantity"
+                        className="mc-field"
                         type="number"
                         name="quantity"
                         value={correctedData?.quantity || ''}
@@ -391,8 +454,10 @@ export function Scanner() {
                       />
                     </div>
                     <div className="form-group">
-                      <label>Packaging Condition</label>
+                      <label htmlFor="scan-packaging">Packaging Condition</label>
                       <select
+                        id="scan-packaging"
+                        className="mc-field"
                         name="packagingCondition"
                         value={correctedData?.packagingCondition || 'Sealed'}
                         onChange={handleDataChange}
@@ -406,50 +471,49 @@ export function Scanner() {
                 </form>
 
                 <div className="review-actions">
-                  <button
+                  <Button
                     onClick={handleSave}
                     disabled={loading || !correctedData?.name}
-                    className="btn-primary"
+                    variant="primary"
                   >
-                    💾 Save to Inventory
-                  </button>
-                  <button
+                    <Save size={17} aria-hidden="true" /> Save to inventory
+                  </Button>
+                  <Button
                     onClick={handleConfirm}
                     disabled={loading}
-                    className="btn-secondary"
                   >
-                    ✓ Confirm & Continue Editing
-                  </button>
-                  <button
+                    <Check size={17} aria-hidden="true" /> Confirm &amp; continue editing
+                  </Button>
+                  <Button
                     onClick={handleDiscard}
                     disabled={loading}
-                    className="btn-danger"
+                    variant="danger"
                   >
-                    ✕ Discard Scan
-                  </button>
-                  <button onClick={resetScanner} disabled={loading} className="btn-outline">
-                    ← Back to Upload
-                  </button>
+                    <Trash2 size={17} aria-hidden="true" /> Discard scan
+                  </Button>
+                  <Button onClick={resetScanner} disabled={loading} variant="ghost">
+                    <ArrowLeft size={17} aria-hidden="true" /> Back to upload
+                  </Button>
                 </div>
               </div>
             </div>
           )}
 
           {step === 'history' && (
-            <div className="scanner-history">
+            <div className="scanner-history mc-card">
               <div className="history-header">
                 <h2>Scan History</h2>
-                <button
+                <Button
                   onClick={() => setStep('upload')}
-                  className="btn-outline"
+                  variant="ghost"
                 >
-                  ← Back to Scanner
-                </button>
+                  <ArrowLeft size={17} aria-hidden="true" /> Back to scanner
+                </Button>
               </div>
 
-              {scanHistory.length === 0 ? (
+              {loading ? <p role="status">Loading scan history...</p> : error ? null : scanHistory.length === 0 ? (
                 <div className="empty-state">
-                  <div className="empty-icon">📭</div>
+                  <div className="empty-icon"><ClipboardList size={26} aria-hidden="true" /></div>
                   <h3>No scans yet</h3>
                   <p>Start by uploading a medicine image to build your scan history.</p>
                 </div>

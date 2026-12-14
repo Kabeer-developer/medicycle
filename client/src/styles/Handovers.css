@@ -3,3 +3,10 @@
 .handover-qr img { width: min(280px, 100%); padding: 8px; background: white; border: 1px solid #cbd5e1; border-radius: 8px; }
 .handover-camera { display: grid; justify-items: start; gap: 12px; margin: 20px 0; }
 .handover-camera video { width: min(480px, 100%); aspect-ratio: 4 / 3; background: #0f172a; border-radius: 8px; object-fit: cover; }
+.workflow-page .handover-qr { padding: 18px; border: 1px solid var(--mc-border); border-radius: 10px; background: #f7faf6; }
+.workflow-page .handover-qr img { box-sizing: border-box; border-color: #dce6dc; }
+.workflow-page .trust-review-form { margin: 20px 0; padding: 16px; border: 1px solid #dfeadd; border-radius: 8px; background: #f7faf6; }
+.workflow-page .trust-review-form form { display: grid; justify-items: start; gap: 12px; }
+.workflow-page .trust-review-form label { display: grid; gap: 6px; }
+.workflow-page .trust-review-form fieldset label { display: flex; align-items: center; gap: 6px; }
+.workflow-page .trust-review-form :is(select, textarea, fieldset) { max-width: 100%; border: 1px solid #d7e5d9; border-radius: 6px; }

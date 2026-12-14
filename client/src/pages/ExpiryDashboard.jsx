@@ -2,10 +2,10 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Sidebar } from '../components/Sidebar'
 import { authenticatedRequest } from '../api'
+import { formatExpiryDate } from '../utils/date'
 import '../styles/MedicinesList.css'
 import '../styles/ExpiryDashboard.css'
 
-const dateLabel = (value) => new Date(value).toLocaleDateString(undefined, { timeZone: 'UTC' })
 const remainingLabel = (days) => days < 0
   ? `Expired ${Math.abs(days)} day(s) ago`
   : days === 0 ? 'Expires today' : `${days} day(s) remaining`
@@ -115,6 +115,7 @@ export function ExpiryDashboard() {
                 ['Expired', summary.expired, 'Do not use or donate', 'Expired'],
               ].map(([label, count, detail, status]) => (
                 <button key={status} type="button" className={`expiry-summary-card ${status.toLowerCase()}`}
+                  aria-pressed={filters.status === status}
                   onClick={() => setFilters({ ...filters, status, window: '' })}>
                   <span>{label}</span><strong>{count}</strong><small>{detail}</small>
                 </button>
@@ -141,7 +142,7 @@ export function ExpiryDashboard() {
                       <div>
                         <Link to={`/medicines/${reminder.medicineId}`}>{reminder.medicineName}</Link>
                         <p>{reminder.threshold === 0 ? 'Expired - do not use or donate'
-                          : `${reminder.threshold}-day expiry reminder`} | Expiry: {dateLabel(reminder.expiryDate)}</p>
+                          : `${reminder.threshold}-day expiry reminder`} | Expiry: {formatExpiryDate(reminder.expiryDate)}</p>
                         <small>Generated {new Date(reminder.createdAt).toLocaleString()}</small>
                       </div>
                       {reminder.readAt ? <span>Read</span> : (
@@ -183,14 +184,14 @@ export function ExpiryDashboard() {
                 </select>
               </div>
               {medicines.length ? (
-                <div className="medicines-table expiry-table">
+                <div className="medicines-table expiry-table" role="region" aria-label="Expiry inventory" tabIndex={0}>
                   <table>
                     <thead><tr><th>Medicine</th><th>Quantity</th><th>Expiry</th><th>Status</th><th>Recommendation</th></tr></thead>
                     <tbody>{medicines.map((medicine) => (
                       <tr key={medicine._id}>
                         <td><Link className="medicine-link" to={`/medicines/${medicine._id}`}>{medicine.name}</Link></td>
                         <td>{medicine.quantity}</td>
-                        <td>{dateLabel(medicine.expiryDate)}<small>{remainingLabel(medicine.daysUntilExpiry)}</small></td>
+                        <td>{formatExpiryDate(medicine.expiryDate)}<small>{remainingLabel(medicine.daysUntilExpiry)}</small></td>
                         <td><span className={`status-badge ${medicine.status.toLowerCase()}`}>{medicine.status}</span></td>
                         <td>{medicine.recommendation}</td>
                       </tr>

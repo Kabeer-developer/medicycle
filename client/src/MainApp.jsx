@@ -10,7 +10,7 @@ import { Unauthorized } from './pages/Unauthorized'
 import { MedicinesList } from './pages/MedicinesList'
 import { AddMedicineForm } from './pages/AddMedicineForm'
 import { MedicineDetail } from './pages/MedicineDetail'
-import { Scanner } from './pages/Scanner'
+import './styles/Scanner.css'
 import { ExpiryDashboard } from './pages/ExpiryDashboard'
 import { InventoryInsights } from './pages/InventoryInsights'
 import { DonationMarketplace } from './pages/DonationMarketplace'
@@ -34,6 +34,7 @@ import { ImpactDashboard } from './pages/ImpactDashboard'
 import { AdminDashboard } from './pages/AdminDashboard'
 import { ReportForm, MyReports } from './pages/Reports'
 const Handovers = lazy(() => import('./pages/Handovers').then((module) => ({ default: module.Handovers })))
+const Scanner = lazy(() => import('./pages/Scanner').then((module) => ({ default: module.Scanner })))
 import App from './App'
 
 export default function MainApp() {
@@ -104,7 +105,9 @@ export default function MainApp() {
             path="/scanner"
             element={
               <ProtectedRoute>
-                <Scanner />
+                <Suspense fallback={<main className="mc-loading" role="status">Loading medicine scanner...</main>}>
+                  <Scanner />
+                </Suspense>
               </ProtectedRoute>
             }
           />

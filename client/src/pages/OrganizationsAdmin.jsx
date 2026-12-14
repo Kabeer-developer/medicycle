@@ -4,17 +4,20 @@ import { Sidebar } from '../components/Sidebar'
 import { authenticatedRequest } from '../api'
 import { useAuth } from '../contexts/AuthContext'
 import '../styles/MedicinesList.css'
+import '../styles/DonationMarketplace.css'
 import '../styles/Organization.css'
 
 export function OrganizationsAdmin() {
   const { user } = useAuth()
-  const [organizations, setOrganizations] = useState([])
+  const [result, setResult] = useState(null)
+  const [page, setPage] = useState(1)
   const [verificationStatus, setVerificationStatus] = useState('Pending')
   const [status, setStatus] = useState('')
   const [reasons, setReasons] = useState({})
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState('')
   const [error, setError] = useState('')
+  const [loadError, setLoadError] = useState('')
   const [refresh, setRefresh] = useState(0)
 
   useEffect(() => {
@@ -23,21 +26,22 @@ export function OrganizationsAdmin() {
     async function load() {
       setLoading(true)
       setError('')
-      const filters = new URLSearchParams({ page: '1' })
+      setLoadError('')
+      const filters = new URLSearchParams({ page: String(page) })
       if (verificationStatus) filters.set('verificationStatus', verificationStatus)
       if (status) filters.set('status', status)
       try {
-        const result = await authenticatedRequest(`/organizations/admin?${filters}`, { signal: controller.signal })
-        if (active) setOrganizations(result.organizations)
+        const data = await authenticatedRequest(`/organizations/admin?${filters}`, { signal: controller.signal })
+        if (active) setResult(data)
       } catch (err) {
-        if (active && err.name !== 'AbortError') setError(err.message)
+        if (active && err.name !== 'AbortError') setLoadError(err.message)
       } finally {
         if (active) setLoading(false)
       }
     }
     if (['ADMIN', 'SUPERADMIN'].includes(user?.role)) load()
     return () => { active = false; controller.abort() }
-  }, [verificationStatus, status, refresh, user?.role])
+  }, [verificationStatus, status, page, refresh, user?.role])
 
   async function act(organization, action, nextStatus) {
     const reason = reasons[organization._id]?.trim() || ''
@@ -97,21 +101,21 @@ export function OrganizationsAdmin() {
   return (
     <div className="dashboard-layout">
       <Sidebar />
-      <main className="medicines-main donation-page organization-page">
+      <main className="medicines-main donation-page workflow-page organization-page">
         <header className="medicines-header">
-          <div><h1>Organization review queue</h1>
+          <div><p className="workflow-eyebrow">ADMINISTRATION</p><h1>Organization review queue</h1>
             <p>Review submitted documents, verify organizations, and manage suspension.</p></div>
         </header>
         <p className="donation-notice">Verification is limited to the organization records submitted for review. Do not treat it as medicine safety or legal eligibility certification.</p>
         <div className="organization-filters">
           <label>Verification
-            <select value={verificationStatus} onChange={(event) => setVerificationStatus(event.target.value)}>
+            <select value={verificationStatus} onChange={(event) => { setVerificationStatus(event.target.value); setPage(1) }}>
               <option value="">All</option>
               {['Pending', 'Verified', 'Rejected'].map((value) => <option key={value}>{value}</option>)}
             </select>
           </label>
           <label>Account status
-            <select value={status} onChange={(event) => setStatus(event.target.value)}>
+            <select value={status} onChange={(event) => { setStatus(event.target.value); setPage(1) }}>
               <option value="">All</option>
               {['Active', 'Suspended'].map((value) => <option key={value}>{value}</option>)}
             </select>
@@ -119,9 +123,11 @@ export function OrganizationsAdmin() {
           <button type="button" disabled={loading} onClick={() => setRefresh((value) => value + 1)}>Refresh</button>
         </div>
         {error && <p className="error" role="alert">{error}</p>}
-        {loading ? <p role="status">Loading organizations...</p> : organizations.length === 0 ? (
-          <div className="empty-state"><h2>No organizations match</h2><p>Change the filters or check again later.</p></div>
-        ) : organizations.map((organization) => (
+        {loadError && <p className="error" role="alert">Unable to load the review queue: {loadError}. Refresh to try again.</p>}
+        {loading ? <p role="status">Loading organizations...</p> : !loadError && result && <>
+          {result.organizations.length === 0 ? (
+            <div className="empty-state"><h2>{result.total ? 'No organizations on this page' : 'No organizations match'}</h2><p>Change the filters or check again later.</p></div>
+          ) : result.organizations.map((organization) => (
           <article className="organization-panel organization-admin-card" key={organization._id}>
             <header className="organization-section-heading">
               <div><h2>{organization.name}</h2><p>{organization.type} · Registration {organization.registrationNumber}</p></div>
@@ -161,10 +167,10 @@ export function OrganizationsAdmin() {
                   onClick={() => act(organization, 'verification', 'Verified')}>
                   {busy === `${organization._id}:verification` ? 'Saving...' : 'Verify organization'}
                 </button>
-                <button type="button" disabled={Boolean(busy)}
+                <button type="button" className="workflow-danger" disabled={Boolean(busy)}
                   onClick={() => act(organization, 'verification', 'Rejected')}>Reject application</button>
               </>}
-              <button type="button" disabled={Boolean(busy)}
+              <button type="button" className={organization.status === 'Active' ? 'workflow-danger' : undefined} disabled={Boolean(busy)}
                 onClick={() => act(organization, 'suspension', organization.status === 'Active' ? 'Suspended' : 'Active')}>
                 {organization.status === 'Active' ? 'Suspend organization' : 'Reactivate organization'}
               </button>
@@ -181,7 +187,14 @@ export function OrganizationsAdmin() {
               </ol>
             </details>}
           </article>
-        ))}
+          ))}
+          <div className="donation-actions workflow-pagination" aria-label="Organization review pages">
+            <button type="button" disabled={page === 1 || Boolean(busy)} onClick={() => setPage((value) => value - 1)}>Previous</button>
+            <span>Page {page}</span>
+            <button type="button" disabled={page * result.pageSize >= result.total || Boolean(busy)}
+              onClick={() => setPage((value) => value + 1)}>Next</button>
+          </div>
+        </>}
       </main>
     </div>
   )

@@ -85,3 +85,24 @@
   .expiry-reminders { padding: 16px; }
   .expiry-reminder-list li { align-items: flex-start; flex-direction: column; }
 }
+
+.expiry-dashboard { min-width: 0; background: var(--mc-canvas); color: var(--mc-ink); }
+.expiry-dashboard .medicines-header h1 { color: #153b2e; letter-spacing: -.04em; }
+.expiry-dashboard .medicines-header p, .expiry-dashboard .expiry-monitor-note { color: #5b7363; }
+.expiry-dashboard .btn-add-medicine { border: 0; background: var(--mc-brand); color: #fff; font: inherit; font-weight: 650; }
+.expiry-dashboard .btn-add-medicine:hover { background: var(--mc-brand-hover); }
+.expiry-dashboard .expiry-summary-card { border-color: var(--mc-border); border-top-width: 4px; background: #fff; color: #294d3a; box-shadow: 0 4px 20px rgba(34, 69, 49, .035); }
+.expiry-dashboard .expiry-summary-card.available { border-top-color: #4a9367; }
+.expiry-dashboard .expiry-summary-card.expiring { border-top-color: #c7872d; }
+.expiry-dashboard .expiry-summary-card.expired { border-top-color: #bf554b; }
+.expiry-dashboard .expiry-summary-card[aria-pressed='true'] { box-shadow: 0 0 0 2px #4d9c75; }
+.expiry-dashboard .expiry-summary-card strong { color: #173d30; }
+.expiry-dashboard .expiry-reminders, .expiry-dashboard .medicines-table { border: 1px solid var(--mc-border); border-radius: 12px; box-shadow: 0 4px 20px rgba(34, 69, 49, .035); }
+.expiry-dashboard :is(h2, h3) { color: #1b4634; }
+.expiry-dashboard .expiry-reminder-list li { border-color: #e8eee6; }
+.expiry-dashboard .expiry-reminder-list a, .expiry-dashboard .medicine-link { color: #22623f; }
+.expiry-dashboard .expiry-table th { background: #f5f8f2; color: #536d5b; }
+.expiry-dashboard .expiry-table td { color: #425f4d; }
+.expiry-dashboard .btn-small.edit { background: #e6f2e9; color: #20583c; }
+.expiry-dashboard :is(a, button, input, select):focus-visible { outline: 3px solid #4d9c75; outline-offset: 3px; }
+.expiry-dashboard .expiry-table:focus-visible { outline: 3px solid var(--mc-focus); outline-offset: 3px; }

@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
 import { Sidebar } from '../components/Sidebar'
+import { Button } from '../components/Button'
 import { authenticatedRequest } from '../api'
 import '../styles/MedicinesList.css'
 import '../styles/Impact.css'
 
 const scopes = [
-  { key: 'me', label: 'My impact', endpoint: '/impact/me' },
+  { key: 'personal', label: 'My impact', endpoint: '/impact/me' },
   { key: 'organization', label: 'Organization', endpoint: '/impact/organization' },
   { key: 'platform', label: 'Platform', endpoint: '/impact/platform' },
 ]
@@ -14,7 +15,7 @@ const numberFormat = new Intl.NumberFormat('en-IN')
 
 function Metric({ label, value, note }) {
   return (
-    <article className="impact-metric">
+    <article className="mc-card impact-metric">
       <h3>{label}</h3>
       <strong>{numberFormat.format(value)}</strong>
       {note && <p>{note}</p>}
@@ -25,11 +26,11 @@ function Metric({ label, value, note }) {
 function TrendChart({ title, data }) {
   const maximum = Math.max(1, ...data.map((period) => period.medicineUnits))
   return (
-    <section className="impact-panel">
+    <section className="mc-card impact-panel">
       <h2>{title}</h2>
       {data.every((period) => period.medicineUnits === 0)
         ? <p>No completed donations in this period yet.</p>
-        : <ol className="impact-chart" aria-label={`${title}, medicine units donated`}>
+        : <ol className="impact-chart" aria-label={`${title}, medicine units donated`} tabIndex={0}>
           {data.map((period) => {
             const label = period.label || period.year
             const height = period.medicineUnits ? `${Math.max(3, (period.medicineUnits / maximum) * 100)}%` : '0%'
@@ -38,6 +39,7 @@ function TrendChart({ title, data }) {
                 <span className="impact-chart-label">{label}</span>
                 <span className="impact-bar"><span style={{ height }} /></span>
                 <span className="impact-chart-value">{numberFormat.format(period.medicineUnits)}</span>
+                <span className="impact-sr-only">{numberFormat.format(period.completedDonations)} completed donations</span>
               </li>
             )
           })}
@@ -47,7 +49,7 @@ function TrendChart({ title, data }) {
 }
 
 export function ImpactDashboard() {
-  const [scope, setScope] = useState('me')
+  const [scope, setScope] = useState('personal')
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -79,19 +81,20 @@ export function ImpactDashboard() {
       <main className="medicines-main impact-page">
         <header className="medicines-header">
           <div>
+            <p className="impact-eyebrow">YOUR CONTRIBUTION</p>
             <h1>Impact &amp; analytics</h1>
             <p>Completed handovers are the source of donated and received impact totals.</p>
           </div>
-          <button type="button" disabled={loading} onClick={() => setRefresh((value) => value + 1)}>Refresh</button>
+          <Button disabled={loading} onClick={() => setRefresh((value) => value + 1)}>Refresh</Button>
         </header>
-        <div className="impact-tabs" role="tablist" aria-label="Impact scope">
+        <div className="impact-tabs" role="group" aria-label="Impact scope">
           {scopes.map((item) => (
-            <button key={item.key} type="button" role="tab" aria-selected={scope === item.key}
-              onClick={() => setScope(item.key)}>{item.label}</button>
+            <Button key={item.key} aria-pressed={scope === item.key}
+              onClick={() => setScope(item.key)}>{item.label}</Button>
           ))}
         </div>
-        {error && <p className="error" role="alert">{error}</p>}
-        {loading ? <p role="status">Loading impact analytics...</p> : data?.scope === scope && <>
+        {error && <p className="mc-alert mc-alert--error" role="alert">Unable to load impact analytics: {error} Refresh to try again.</p>}
+        {loading ? <p className="mc-loading" role="status">Loading impact analytics...</p> : !error && data?.scope === scope && <>
           {data.organization && <h2 className="impact-organization-name">{data.organization.name}</h2>}
           <section className="impact-section" aria-label="Factual impact">
             <h2>Factual impact</h2>
@@ -128,7 +131,7 @@ export function ImpactDashboard() {
             <TrendChart title="Monthly donation trend · last 12 months" data={data.monthlyTrends} />
             <TrendChart title="Yearly donation trend · last 5 years" data={data.yearlyTrends} />
           </div>
-          <details className="impact-methodology">
+          <details className="mc-card impact-methodology">
             <summary>Impact methodology and estimate factors</summary>
             <p><strong>Factual metrics:</strong> count only handovers with status Completed and a recorded completion time.
               Medicine units are summed from the quantity confirmed in each completed handover. Pending, expired,

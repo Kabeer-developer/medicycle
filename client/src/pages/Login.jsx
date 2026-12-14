@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { useNavigate, useLocation, Link } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
 import { Header } from '../components/Header'
+import { Button } from '../components/Button'
+import '../styles/Auth.css'
 
 export function Login() {
   const [formData, setFormData] = useState({
@@ -40,20 +42,21 @@ export function Login() {
   return (
     <div className="home-page">
       <Header />
-      <div className="min-h-screen bg-gradient-to-br from-green-50 to-blue-50 flex items-center justify-center px-4 py-12">
-        <div className="w-full max-w-md bg-white rounded-lg shadow-lg p-8">
+      <main className="auth-page min-h-screen bg-gradient-to-br from-green-50 to-blue-50 flex items-center justify-center px-4 py-12">
+        <div className="auth-card w-full max-w-md bg-white rounded-lg shadow-lg p-8">
           <div className="mb-8">
+            <p className="auth-eyebrow">YOUR MEDICINE, MORE MINDFUL</p>
             <h1 className="text-3xl font-bold text-gray-900">Welcome Back</h1>
             <p className="text-gray-600 mt-2">Sign in to your MediCycle AI account</p>
           </div>
 
           {location.state?.message && (
-            <div className="mb-6 p-4 bg-green-50 border border-green-200 rounded-lg">
+            <div className="mc-alert mb-6" role="status">
               <p className="text-green-800 text-sm">{location.state.message}</p>
             </div>
           )}
           {error && (
-            <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg">
+            <div role="alert" className="mc-alert mc-alert--error mb-6">
               <p className="text-red-800 text-sm">{error}</p>
             </div>
           )}
@@ -67,10 +70,11 @@ export function Login() {
                 id="email"
                 name="email"
                 type="email"
+                autoComplete="email"
                 required
                 value={formData.email}
                 onChange={handleChange}
-                className="mt-1 w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                className="mc-field mt-1"
               />
             </div>
 
@@ -82,20 +86,22 @@ export function Login() {
                 id="password"
                 name="password"
                 type="password"
+                autoComplete="current-password"
                 required
                 value={formData.password}
                 onChange={handleChange}
-                className="mt-1 w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                className="mc-field mt-1"
               />
             </div>
 
-            <button
+            <Button
               type="submit"
               disabled={loading}
-              className="w-full bg-green-600 hover:bg-green-700 disabled:bg-gray-400 text-white font-semibold py-2 px-4 rounded-lg transition"
+              variant="primary"
+              className="w-full"
             >
               {loading ? 'Signing In...' : 'Sign In'}
-            </button>
+            </Button>
           </form>
 
           <div className="mt-6 text-center">
@@ -107,7 +113,7 @@ export function Login() {
             </p>
           </div>
         </div>
-      </div>
+      </main>
     </div>
   )
 }

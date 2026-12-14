@@ -1,7 +1,9 @@
 import { useEffect, useState, useCallback } from 'react'
 import { Link } from 'react-router-dom'
+import { PackageOpen, Plus } from 'lucide-react'
 import { Sidebar } from '../components/Sidebar'
 import { authenticatedRequest } from '../api'
+import { formatExpiryDate } from '../utils/date'
 import '../styles/MedicinesList.css'
 
 export function MedicinesList() {
@@ -65,7 +67,7 @@ export function MedicinesList() {
         <div className="medicines-header">
           <h1>My Medicines</h1>
           <Link to="/medicines/add" className="btn-add-medicine">
-            ➕ Add Medicine
+            <Plus size={18} aria-hidden="true" /> Add Medicine
           </Link>
         </div>
 
@@ -73,12 +75,14 @@ export function MedicinesList() {
           <input
             type="text"
             placeholder="Search medicines..."
+            aria-label="Search medicines"
             value={filters.search}
             onChange={(e) => setFilters({ ...filters, search: e.target.value })}
             className="filter-input"
           />
 
           <select
+            aria-label="Filter by status"
             value={filters.status}
             onChange={(e) => setFilters({ ...filters, status: e.target.value })}
             className="filter-select"
@@ -97,11 +101,11 @@ export function MedicinesList() {
         </div>
 
         {loading ? (
-          <div className="loading">Loading medicines...</div>
+          <div className="loading" role="status">Loading medicines...</div>
         ) : error ? (
-          <div className="error">{error}</div>
+          <div className="error" role="alert">{error} <button type="button" className="mc-button mc-button--secondary" onClick={loadMedicines}>Retry</button></div>
         ) : medicines.length > 0 ? (
-          <div className="medicines-table">
+          <div className="medicines-table" role="region" aria-label="Medicine inventory" tabIndex={0}>
             <table>
               <thead>
                 <tr>
@@ -123,7 +127,7 @@ export function MedicinesList() {
                     </td>
                     <td>{medicine.strength || '-'}</td>
                     <td>{medicine.quantity}</td>
-                    <td>{new Date(medicine.expiryDate).toLocaleDateString()}</td>
+                    <td>{formatExpiryDate(medicine.expiryDate)}</td>
                     <td>
                       <span className={`status-badge ${getStatusColor(medicine.status)}`}>
                         {medicine.status}
@@ -147,12 +151,21 @@ export function MedicinesList() {
           </div>
         ) : (
           <div className="empty-state">
-            <div className="empty-icon">📭</div>
-            <h3>No medicines yet</h3>
-            <p>Add your first medicine to get started managing your inventory.</p>
-            <Link to="/medicines/add" className="btn-add-medicine">
-              ➕ Add Medicine
-            </Link>
+            <div className="empty-icon"><PackageOpen size={28} aria-hidden="true" /></div>
+            {filters.search || filters.status ? (
+              <>
+                <h3>No matching medicines</h3>
+                <p>Try a different search or status.</p>
+                <button type="button" className="btn-add-medicine"
+                  onClick={() => setFilters({ status: '', search: '', sortBy: '' })}>Clear filters</button>
+              </>
+            ) : (
+              <>
+                <h3>No medicines yet</h3>
+                <p>Your inventory starts here.</p>
+                <Link to="/medicines/add" className="btn-add-medicine"><Plus size={18} aria-hidden="true" /> Add Medicine</Link>
+              </>
+            )}
           </div>
         )}
       </main>

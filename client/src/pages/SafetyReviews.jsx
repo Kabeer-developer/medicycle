@@ -110,22 +110,29 @@ export function SafetyReviews() {
   if (!allowed) return <Navigate to="/unauthorized" replace />
   return (
     <div className="dashboard-layout"><Sidebar />
-      <main className="medicines-main donation-page">
-        <h1>Donation Safety Reviews</h1>
+      <main className="medicines-main donation-page workflow-page safety-page">
+        <header className="medicines-header"><div><p className="workflow-eyebrow">ADMINISTRATION</p>
+          <h1>Donation Safety Reviews</h1><p>Review medicine details and record verification decisions.</p></div>
+          <button type="button" className="btn-small edit" disabled={loading}
+            onClick={() => setRefresh((value) => value + 1)}>Refresh reviews</button>
+        </header>
         <p className="donation-notice">All donation stock needs a current manual recall and restriction verification.
           Clear results last seven days and are invalidated by changes to medicine identity, batch, expiry, or packaging.
           Known blocks persist until explicitly resolved. Incomplete data still prevents publication.
           Do not mark a check clear without checking appropriate regulatory and donation rules.
           There is no live recall feed. These verifications do not certify medical suitability.</p>
         <p>The local recall registry is checked separately. Manual clear results cannot override an active registry match.</p>
-        <button type="button" className="btn-small edit" disabled={loading}
-          onClick={() => setRefresh((value) => value + 1)}>Refresh reviews</button>
         {loading ? <p role="status">Loading reviews...</p> : error ? <p className="error" role="alert">{error}</p> : result && <>
-          <p>{result.total} inventory record(s) marked for donation. Page {page}.</p>
+          <p>{result.total} inventory record(s) marked for donation.</p>
+          {!result.medicines.length && <div className="empty-state">
+            <h2>{result.total ? 'No inventory records on this page' : 'No inventory records to review'}</h2>
+            <p>Records marked for donation will appear here.</p>
+          </div>}
           {result.medicines.map((medicine) => <ReviewCard key={`${medicine._id}-${medicine.__v}`}
             medicine={medicine} onSaved={() => setRefresh((value) => value + 1)} />)}
-          <div className="donation-actions">
+          <div className="donation-actions workflow-pagination" aria-label="Safety review pages">
             <button type="button" disabled={page === 1} onClick={() => setPage((value) => value - 1)}>Previous</button>
+            <span>Page {page}</span>
             <button type="button" disabled={page * result.pageSize >= result.total}
               onClick={() => setPage((value) => value + 1)}>Next</button>
           </div>

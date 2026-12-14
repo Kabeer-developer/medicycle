@@ -3,10 +3,12 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import MainApp from './MainApp.jsx'
 import { NetworkStatus } from './components/NetworkStatus.jsx'
+import { SkipToContent } from './components/SkipToContent.jsx'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <>
+      <SkipToContent />
       <NetworkStatus />
       <MainApp />
     </>

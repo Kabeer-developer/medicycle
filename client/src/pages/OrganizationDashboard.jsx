@@ -42,6 +42,7 @@ export function OrganizationDashboard() {
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState('')
   const [error, setError] = useState('')
+  const [loadError, setLoadError] = useState('')
   const [refresh, setRefresh] = useState(0)
 
   useEffect(() => {
@@ -50,25 +51,22 @@ export function OrganizationDashboard() {
     async function load() {
       setLoading(true)
       setError('')
+      setLoadError('')
       try {
         const [profile, inventory] = await Promise.all([
           authenticatedRequest('/organizations/me', { signal: controller.signal }),
           authenticatedRequest('/medicines', { signal: controller.signal }),
         ])
+        const result = profile.organization
+          ? await authenticatedRequest('/organizations/me/dashboard', { signal: controller.signal })
+          : null
         if (!active) return
         setOrganization(profile.organization)
         setMedicines(inventory)
-        if (profile.organization) {
-          const result = await authenticatedRequest('/organizations/me/dashboard', { signal: controller.signal })
-          if (!active) return
-          setDashboard(result)
-          setForm(profileForm(profile.organization))
-        } else {
-          setDashboard(null)
-          setForm(emptyForm(user?.email || ''))
-        }
+        setDashboard(result)
+        setForm(profile.organization ? profileForm(profile.organization) : emptyForm(user?.email || ''))
       } catch (err) {
-        if (active && err.name !== 'AbortError') setError(err.message)
+        if (active && err.name !== 'AbortError') setLoadError(err.message)
       } finally {
         if (active) setLoading(false)
       }
@@ -104,7 +102,8 @@ export function OrganizationDashboard() {
   }
 
   async function uploadDocument(event) {
-    const file = event.target.files?.[0]
+    const input = event.currentTarget
+    const file = input.files?.[0]
     if (!file) return
     setBusy('document')
     setError('')
@@ -113,10 +112,10 @@ export function OrganizationDashboard() {
       body.append('document', file)
       await authenticatedRequest('/organizations/me/documents', { method: 'POST', body })
       setRefresh((value) => value + 1)
-      event.target.value = ''
     } catch (err) {
       setError(err.message)
     } finally {
+      input.value = ''
       setBusy('')
     }
   }
@@ -188,9 +187,10 @@ export function OrganizationDashboard() {
   return (
     <div className="dashboard-layout">
       <Sidebar />
-      <main className="medicines-main donation-page organization-page">
+      <main className="medicines-main donation-page workflow-page organization-page">
         <header className="medicines-header">
           <div>
+            <p className="workflow-eyebrow">YOUR ORGANIZATION</p>
             <h1>Organization management</h1>
             <p>Register and manage your organization, verification, inventory, donations, and requests.</p>
           </div>
@@ -200,7 +200,10 @@ export function OrganizationDashboard() {
         <p className="donation-notice">Verification confirms only the submitted organization records reviewed by an administrator.
           It does not certify medicine safety, legal eligibility, or medical suitability.</p>
         {error && <p className="error" role="alert">{error}</p>}
-        {loading ? <p role="status">Loading organization profile...</p> : (
+        {loadError && <div className="error" role="alert">Unable to load organization settings: {loadError}
+          <button type="button" className="organization-retry" onClick={() => setRefresh((value) => value + 1)}>Retry</button>
+        </div>}
+        {loading ? <p role="status">Loading organization profile...</p> : !loadError && (
           <>
             <section className="organization-panel">
               <h2>{organization ? 'Organization profile' : 'Register an organization'}</h2>
@@ -321,7 +324,7 @@ export function OrganizationDashboard() {
                     </div>
                   </div>
                   {dashboard.inventory.length === 0 ? <p>No inventory linked to this organization.</p> : (
-                    <div className="organization-table-wrap"><table className="organization-table">
+                    <div className="organization-table-wrap" role="region" aria-label="Organization inventory" tabIndex={0}><table className="organization-table">
                       <thead><tr><th>Medicine</th><th>Stock</th><th>Expiry</th><th /></tr></thead>
                       <tbody>{dashboard.inventory.map((item) => (
                         <tr key={item._id}>

@@ -1,7 +1,3 @@
-.organization-page {
-  max-width: 1200px;
-}
-
 .organization-panel {
   margin: 20px 0;
   padding: 20px;
@@ -16,7 +12,7 @@
 
 .organization-form {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
   gap: 14px;
 }
 
@@ -146,7 +142,8 @@
 }
 
 .organization-add-inventory select {
-  min-width: 220px;
+  min-width: min(220px, 100%);
+  max-width: 100%;
 }
 
 .organization-add-inventory button,
@@ -168,6 +165,7 @@
 }
 
 .organization-table-wrap {
+  max-width: 100%;
   overflow-x: auto;
 }
 
@@ -221,11 +219,22 @@
   color: #5d6b78;
 }
 
+.organization-page .organization-panel { border-color: var(--mc-border); box-shadow: var(--mc-shadow-card); overflow-wrap: anywhere; }
+.organization-page :is(.organization-panel h2, .organization-panel h3) { color: #1b4634; }
+.organization-page :is(.organization-section-heading p, .organization-hint) { color: #5b7363; }
+.organization-page :is(.organization-form label, .organization-admin-reason, .organization-filters label) { color: #375849; font-size: 13px; }
+.organization-page :is(.organization-form input, .organization-form select, .organization-form textarea, .organization-admin-reason textarea, .organization-add-inventory select, .organization-filters select) { box-sizing: border-box; border-color: var(--mc-border-control); background: #fbfcfa; color: #274938; }
+.organization-page .organization-status-row { margin: 14px 0; }
+.organization-page :is(.organization-document-list li, .organization-list li, .organization-table th, .organization-table td) { border-color: #e8eee6; }
+.organization-page :is(.organization-add-inventory button, .organization-table button, .organization-filters button) { background: var(--mc-brand); }
+.organization-page .organization-form .btn-add-medicine { border: 0; font: inherit; font-weight: 650; cursor: pointer; }
+.organization-page :is(.organization-upload:focus-within, .organization-table-wrap:focus-visible) { outline: 3px solid var(--mc-focus); outline-offset: 3px; }
+.organization-page .organization-retry { margin-left: 12px; padding: 8px 12px; border: 0; border-radius: 6px; background: #fff; color: #963e36; cursor: pointer; font: inherit; font-weight: 650; }
+
 @media (max-width: 600px) {
   .organization-panel {
     padding: 14px;
   }
-
   .organization-section-heading {
     align-items: flex-start;
   }

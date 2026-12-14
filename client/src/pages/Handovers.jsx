@@ -12,6 +12,7 @@ function HandoverCard({ handover, qrPayload, busy, onRefreshQr, onScan, onConfir
   const videoRef = useRef(null)
   const controlsRef = useRef(null)
   const scanningRef = useRef(false)
+  const cameraAttemptRef = useRef(0)
   const [qrImage, setQrImage] = useState(null)
   const [cameraOpen, setCameraOpen] = useState(false)
   const [cameraError, setCameraError] = useState('')
@@ -19,6 +20,7 @@ function HandoverCard({ handover, qrPayload, busy, onRefreshQr, onScan, onConfir
   const [rating, setRating] = useState('5')
   const [tags, setTags] = useState([])
   const [comment, setComment] = useState('')
+  const showQr = Boolean(qrPayload && qrImage?.payload === qrPayload && expiredQrPayload !== qrPayload)
 
   useEffect(() => {
     if (!qrPayload) return undefined
@@ -38,31 +40,44 @@ function HandoverCard({ handover, qrPayload, busy, onRefreshQr, onScan, onConfir
     return () => clearTimeout(timeout)
   }, [qrPayload, handover.qrExpiresAt])
 
-  useEffect(() => () => controlsRef.current?.stop(), [])
+  useEffect(() => () => {
+    cameraAttemptRef.current += 1
+    controlsRef.current?.stop()
+  }, [])
 
   async function startCamera() {
+    const attempt = ++cameraAttemptRef.current
     setCameraError('')
     scanningRef.current = false
     setCameraOpen(true)
     try {
       await new Promise((resolve) => requestAnimationFrame(resolve))
+      if (attempt !== cameraAttemptRef.current) return
       if (!videoRef.current) throw new Error('Camera preview is unavailable.')
       const { BrowserQRCodeReader } = await import('@zxing/browser')
+      if (attempt !== cameraAttemptRef.current) return
       const reader = new BrowserQRCodeReader()
-      controlsRef.current = await reader.decodeFromVideoDevice(undefined, videoRef.current, (result) => {
-        if (!result || scanningRef.current) return
+      const controls = await reader.decodeFromVideoDevice(undefined, videoRef.current, (result) => {
+        if (!result || scanningRef.current || attempt !== cameraAttemptRef.current) return
         scanningRef.current = true
+        cameraAttemptRef.current += 1
         controlsRef.current?.stop()
+        controlsRef.current = null
         setCameraOpen(false)
         onScan(handover._id, result.getText())
       })
+      if (attempt !== cameraAttemptRef.current) controls.stop()
+      else controlsRef.current = controls
     } catch (error) {
-      setCameraOpen(false)
-      setCameraError(`Camera could not start: ${error.message}`)
+      if (attempt === cameraAttemptRef.current) {
+        setCameraOpen(false)
+        setCameraError(`Camera could not start: ${error.message}`)
+      }
     }
   }
 
   function stopCamera() {
+    cameraAttemptRef.current += 1
     controlsRef.current?.stop()
     controlsRef.current = null
     setCameraOpen(false)
@@ -98,15 +113,14 @@ function HandoverCard({ handover, qrPayload, busy, onRefreshQr, onScan, onConfir
       </p>
       <p>QR tokens are single-use and expire after five minutes. Both participants must confirm before inventory is deducted.</p>
 
-      {qrPayload && qrImage?.payload === qrPayload &&
-        expiredQrPayload !== qrPayload && (
+      {showQr && (
         <div className="handover-qr">
           <img src={qrImage.image} alt={`Single-use QR code for ${handover.medicine.name} handover`} />
           <p>Show this code to the requesting recipient to scan. Do not send or save it for later use.</p>
           <button type="button" disabled={Boolean(busy)} onClick={() => onRefreshQr(handover._id)}>Generate a fresh QR code</button>
         </div>
       )}
-      {!qrImage && handover.canRefreshQr && (
+      {!showQr && handover.canRefreshQr && (
         <button type="button" disabled={Boolean(busy)} onClick={() => onRefreshQr(handover._id)}>
           {busy ? 'Generating...' : 'Generate handover QR code'}
         </button>
@@ -196,6 +210,7 @@ export function Handovers() {
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState('')
   const [error, setError] = useState('')
+  const [loadError, setLoadError] = useState('')
   const [refresh, setRefresh] = useState(0)
   const [qrPayloads, setQrPayloads] = useState({})
 
@@ -205,11 +220,12 @@ export function Handovers() {
     async function load() {
       setLoading(true)
       setError('')
+      setLoadError('')
       try {
         const result = await authenticatedRequest(`/handovers?scope=${scope}&page=${page}`, { signal: controller.signal })
         if (active) setData(result)
       } catch (err) {
-        if (active && err.name !== 'AbortError') setError(err.message)
+        if (active && err.name !== 'AbortError') setLoadError(err.message)
       } finally { if (active) setLoading(false) }
     }
     load()
@@ -304,9 +320,9 @@ export function Handovers() {
   return (
     <div className="dashboard-layout">
       <Sidebar />
-      <main className="medicines-main donation-page">
+      <main className="medicines-main donation-page workflow-page">
         <header className="medicines-header">
-          <div><h1>Donation Handovers</h1><p>Confirm a physical donation using a short-lived, single-use QR code.</p></div>
+          <div><p className="workflow-eyebrow">YOUR DONATIONS</p><h1>Donation Handovers</h1><p>Confirm a physical donation using a short-lived, single-use QR code.</p></div>
           <Link className="btn-small edit" to="/reservations">Reservations</Link>
         </header>
         <p className="donation-notice">Only the donor and the requesting recipient can act on a handover. The recipient scans the QR, the donor confirms, then the recipient confirms receipt. Inventory is deducted only once at completion; the QR token is never included in handover history.</p>
@@ -324,7 +340,10 @@ export function Handovers() {
             onClick={() => changeScope(key)}>{label}</button>)}
         </div>
         {error && <p className="error" role="alert">{error}</p>}
-        {loading ? <p role="status">Loading handover history...</p> : data && <>
+        {loadError && <div className="error" role="alert">Unable to load handovers: {loadError}
+          <button type="button" className="mc-button mc-button--secondary" onClick={() => setRefresh((value) => value + 1)}>Retry</button>
+        </div>}
+        {loading ? <p role="status">Loading handover history...</p> : !loadError && data && <>
           <p>{data.total} handover(s)</p>
           {data.handovers.length === 0 ? <div className="empty-state">
             <h2>No handovers yet</h2>
@@ -338,8 +357,9 @@ export function Handovers() {
               onReceive={(id) => act(id, 'receive')}
               onSubmitReview={submitReview} />
           ))}
-          <div className="donation-actions">
+          <div className="donation-actions workflow-pagination" aria-label="Handover pages">
             <button type="button" disabled={page === 1 || Boolean(busy)} onClick={() => setPage((value) => value - 1)}>Previous</button>
+            <span>Page {page}</span>
             <button type="button" disabled={page * data.pageSize >= data.total || Boolean(busy)}
               onClick={() => setPage((value) => value + 1)}>Next</button>
             <button type="button" disabled={loading || Boolean(busy)} onClick={() => setRefresh((value) => value + 1)}>Refresh</button>

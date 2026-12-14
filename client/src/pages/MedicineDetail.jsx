@@ -1,8 +1,10 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
+import { ArrowLeft, ImageOff, Pencil, Trash2 } from 'lucide-react'
 import { Sidebar } from '../components/Sidebar'
 import { SafetyAssessment } from '../components/SafetyAssessment'
 import { authenticatedRequest } from '../api'
+import { formatExpiryDate } from '../utils/date'
 import '../styles/MedicineDetail.css'
 import '../styles/DonationMarketplace.css'
 
@@ -55,25 +57,12 @@ export function MedicineDetail() {
     }
   }
 
-  const getStatusIcon = (status) => {
-    switch (status) {
-      case 'Available':
-        return '✅'
-      case 'Expiring':
-        return '⚠️'
-      case 'Expired':
-        return '❌'
-      default:
-        return '❓'
-    }
-  }
-
   if (loading) {
     return (
       <div className="dashboard-layout">
         <Sidebar />
         <main className="detail-main">
-          <div className="loading">Loading medicine details...</div>
+          <div className="loading" role="status">Loading medicine details...</div>
         </main>
       </div>
     )
@@ -84,9 +73,9 @@ export function MedicineDetail() {
       <div className="dashboard-layout">
         <Sidebar />
         <main className="detail-main">
-          <div className="error">{error || 'Medicine not found'}</div>
+          <div className="error" role="alert">{error || 'Medicine not found'}</div>
           <Link to="/medicines" className="btn-back">
-            ← Back to Inventory
+            <ArrowLeft size={16} aria-hidden="true" /> Back to Inventory
           </Link>
         </main>
       </div>
@@ -103,14 +92,14 @@ export function MedicineDetail() {
         <div className="detail-header">
           <div className="header-top">
             <Link to="/medicines" className="btn-back">
-              ← Back to Inventory
+              <ArrowLeft size={16} aria-hidden="true" /> Back to Inventory
             </Link>
             <div className="header-actions">
               <Link to={`/medicines/${id}/edit`} className="btn-action edit">
-                ✏️ Edit
+                <Pencil size={16} aria-hidden="true" /> Edit
               </Link>
               <button onClick={handleDelete} className="btn-action delete">
-                🗑️ Delete
+                <Trash2 size={16} aria-hidden="true" /> Delete
               </button>
             </div>
           </div>
@@ -124,18 +113,18 @@ export function MedicineDetail() {
             {medicine.imageUrl ? (
               <img src={medicine.imageUrl} alt={medicine.name} className="medicine-image" />
             ) : (
-              <div className="image-placeholder">📷 No Image</div>
+              <div className="image-placeholder"><ImageOff size={28} aria-hidden="true" /><span>No image</span></div>
             )}
           </div>
 
           <div className="detail-info-section">
             <div className="status-card">
               <div className={`status-badge ${getStatusColor(medicine.status)}`}>
-                {getStatusIcon(medicine.status)} {medicine.status}
+                {medicine.status}
               </div>
               <div className="expiry-info">
                 <p className="expiry-date">
-                  Expires: {new Date(medicine.expiryDate).toLocaleDateString()}
+                  Expires: {formatExpiryDate(medicine.expiryDate)}
                 </p>
                 <p className={`expiry-days ${medicine.status.toLowerCase()}`}>
                   {expiryDays > 0 ? `${expiryDays} days remaining` : expiryDays === 0 ? 'Expires today' : 'Expired'}
@@ -171,7 +160,7 @@ export function MedicineDetail() {
               </div>
               <div className="info-item">
                 <label>Available for Donation</label>
-                <p>{medicine.safety?.eligible ? '✅ Yes' : '❌ No'}</p>
+                <p>{medicine.safety?.eligible ? 'Yes' : 'No'}</p>
               </div>
               <div className="info-item">
                 <label>Added On</label>
