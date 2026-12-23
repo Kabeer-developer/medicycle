@@ -42,6 +42,8 @@ Unknown routes and validation failures return an `error` message with an appropr
 | `GET` | `/api/medicines/:id` | Read one owned medicine and its current safety assessment. |
 | `POST` / `PUT` / `DELETE` | `/api/medicines` and `/api/medicines/:id` | Create, update, or delete inventory. |
 | `PATCH` | `/api/medicines/:id/quantity` | Update quantity. |
+
+New medicines must have a quantity greater than zero. Existing inventory may be updated to zero when it runs out.
 | `POST` | `/api/scanner/upload` | Upload an image for OCR/assisted extraction (`multipart/form-data`, field `image`). |
 | `GET` | `/api/scanner/history` and `/api/scanner/:scannerId` | Read the authenticated user's scan history/result. |
 | `PUT` / `DELETE` | `/api/scanner/:scannerId` | Update or remove a scan result. |

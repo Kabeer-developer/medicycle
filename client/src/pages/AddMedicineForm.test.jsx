@@ -22,6 +22,40 @@ it('provides labeled medicine fields and submits their entered values', async ()
   expect(screen.getByRole('status')).toHaveTextContent('Medicine added!')
 })
 
+it('rejects zero when adding a medicine', () => {
+  authenticatedRequest.mockReset()
+  render(<MemoryRouter><AddMedicineForm /></MemoryRouter>)
+  fireEvent.change(screen.getByLabelText('Medicine Name *'), { target: { value: 'Example' } })
+  const quantity = screen.getByLabelText('Quantity *')
+  fireEvent.change(quantity, { target: { value: '0' } })
+  fireEvent.change(screen.getByLabelText('Expiry Date *'), { target: { value: '2030-12-31' } })
+
+  expect(quantity).toBeInvalid()
+  fireEvent.submit(quantity.closest('form'))
+  expect(screen.getByRole('alert')).toHaveTextContent('Quantity must be greater than zero')
+  expect(authenticatedRequest).not.toHaveBeenCalled()
+})
+
+it('allows editing a medicine with zero stock', async () => {
+  authenticatedRequest.mockReset()
+    .mockResolvedValueOnce({ name: 'Existing', quantity: 0, expiryDate: '2030-01-01T00:00:00.000Z' })
+    .mockResolvedValueOnce({})
+  render(
+    <MemoryRouter initialEntries={['/medicines/123/edit']}>
+      <Routes><Route path="/medicines/:id/edit" element={<AddMedicineForm />} /></Routes>
+    </MemoryRouter>
+  )
+
+  const quantity = await screen.findByLabelText('Quantity *')
+  expect(quantity).toHaveValue(0)
+  expect(quantity).toBeValid()
+  fireEvent.click(screen.getByRole('button', { name: 'Update Medicine' }))
+  await waitFor(() => expect(authenticatedRequest).toHaveBeenCalledWith('/medicines/123', expect.objectContaining({
+    method: 'PUT',
+    body: expect.stringContaining('"quantity":0'),
+  })))
+})
+
 it('does not allow editing until the existing medicine loads and offers retry on failure', async () => {
   let rejectLoad
   authenticatedRequest.mockReset()

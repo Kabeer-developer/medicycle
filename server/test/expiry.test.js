@@ -10,6 +10,7 @@ const {
 const { addMedicine, updateMedicine, getMedicines } = require('../services/medicineService')
 const { generateAccessToken } = require('../utils/jwtUtils')
 const expiryRoutes = require('../routes/expiryRoutes')
+const medicineRoutes = require('../routes/medicineRoutes')
 const { errorHandler } = require('../middleware/errorHandler')
 const recallRegistry = require('../services/recallRegistry')
 beforeEach((t) => t.mock.method(recallRegistry, 'loadRecallRegistry', async () => []))
@@ -22,6 +23,36 @@ const dateInDays = (days) => new Date(Date.UTC(2026, 2, 1) + days * DAY_MS)
 const medicineAt = (days) => ({
   _id: medicineId, userId, name: 'Example', quantity: 2,
   expiryDate: dateInDays(days), packagingCondition: 'Sealed',
+})
+
+test('adding medicine rejects zero quantity but existing stock can be updated to zero', async (t) => {
+  const save = t.mock.method(Medicine.prototype, 'save', async function () {
+    await this.validate()
+    return this
+  })
+  const medicine = new Medicine(medicineAt(31))
+  t.mock.method(Medicine, 'findOne', async () => medicine)
+  const app = express()
+  app.use(express.json())
+  app.use('/api/medicines', medicineRoutes)
+  app.use(errorHandler)
+  const server = app.listen(0)
+  await new Promise((resolve) => server.once('listening', resolve))
+  t.after(() => new Promise((resolve) => server.close(resolve)))
+  const url = `http://127.0.0.1:${server.address().port}/api/medicines`
+  const headers = { Authorization: `Bearer ${generateAccessToken(userId, 'user')}`, 'Content-Type': 'application/json' }
+
+  for (const quantity of [0, '0']) {
+    const response = await fetch(url, { method: 'POST', headers, body: JSON.stringify({ ...medicineAt(31), quantity }) })
+    assert.equal(response.status, 400)
+    assert.match((await response.json()).error, /greater than zero/)
+  }
+  assert.equal(save.mock.callCount(), 0)
+  const response = await fetch(`${url}/${medicineId}`, {
+    method: 'PUT', headers, body: JSON.stringify({ quantity: 0 }),
+  })
+  assert.equal(response.status, 200)
+  assert.equal((await response.json()).quantity, 0)
 })
 
 test('expiry windows use whole UTC days, include today, and cross month/leap boundaries', () => {

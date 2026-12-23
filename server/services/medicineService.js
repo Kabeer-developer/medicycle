@@ -22,6 +22,12 @@ async function addMedicine(userId, medicineData) {
     userId,
   })
 
+  if (medicine.quantity === 0) {
+    const error = new Error('Quantity must be greater than zero when adding a medicine.')
+    error.status = 400
+    throw error
+  }
+
   await medicine.save()
   return recallRegistry.attachRecallRegistry(medicine)
 }

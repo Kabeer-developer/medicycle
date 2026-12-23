@@ -69,9 +69,14 @@ export function AddMedicineForm() {
     setLoading(true)
 
     try {
-      if (!form.name || !form.expiryDate || !form.quantity) {
+      if (!form.name || !form.expiryDate || form.quantity === '' || form.quantity == null) {
         setError('Please fill in all required fields')
         setLoading(false)
+        return
+      }
+
+      if (!isEdit && Number(form.quantity) <= 0) {
+        setError('Quantity must be greater than zero when adding a medicine.')
         return
       }
 
@@ -212,8 +217,8 @@ export function AddMedicineForm() {
                     name="quantity"
                     value={form.quantity}
                     onChange={handleChange}
-                    placeholder="0"
-                    min="0"
+                    placeholder={isEdit ? '0' : '1'}
+                    min={isEdit ? '0' : '1'}
                     required
                   />
                 </div>
